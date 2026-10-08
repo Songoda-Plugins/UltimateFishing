@@ -1,0 +1,13 @@
+Main:
+  Economy: Vault
+  Default Critical Cast Chance: 12.5
+Economy:
+  Use Vault Economy: false
+  Use Reserve Economy: true
+  Use Player Points Economy: true
+Interfaces:
+  Glass Type 1: 7
+  Glass Type 2: 11
+  Glass Type 3: 15
+Custom:
+  Operator Value: keep-this

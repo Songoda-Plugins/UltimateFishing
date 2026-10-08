@@ -1,0 +1,46 @@
+Title: "<gold>Fishing Leaderboard"
+Rows: 6
+Filler: BLUE_STAINED_GLASS_PANE
+Corner Filler: BLUE_STAINED_GLASS_PANE
+Items:
+  Rarity Weights:
+    X: 4
+    Y: 0
+    Material: BOOK
+    Name: "<gold><bold>Rarity Weight"
+    Lore: []
+    Action: RARITY_WEIGHTS
+  Entry:
+    X: 1
+    Y: 1
+    Material: PLAYER_HEAD
+    Name: "<gold><position>. <yellow><username>"
+    Lore:
+      - "<gray>Score: <gold><score>"
+    Action: SHOW_ENTRY
+  Rarity Weight Entry:
+    X: -1
+    Y: -1
+    Material: AIR
+    Name: "<rarity> <gray>- <green><weight>"
+    Lore: []
+    Action: LORE_TEMPLATE
+  Rarity Catch Entry:
+    X: -1
+    Y: -1
+    Material: AIR
+    Name: "<rarity> <gray>- <gold><amount>"
+    Lore: []
+    Action: LORE_TEMPLATE
+  Previous Page:
+    X: 3
+    Y: 5
+    Material: ARROW
+    Name: "<green>Previous page"
+    Action: PREVIOUS_PAGE
+  Next Page:
+    X: 5
+    Y: 5
+    Material: ARROW
+    Name: "<green>Next page"
+    Action: NEXT_PAGE

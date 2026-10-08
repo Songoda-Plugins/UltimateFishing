@@ -1,0 +1,9 @@
+Connection Settings:
+  Type: SQLITE
+  Hostname: legacy-database-host
+  Port: 3312
+  Username: legacy-user
+  Password: legacy-password
+  Database: legacy-database
+  Pool Size: 8
+  Use SSL: true

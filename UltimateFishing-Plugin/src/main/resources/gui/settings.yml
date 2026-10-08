@@ -1,0 +1,154 @@
+Title: "<gold>UltimateFishing Settings"
+Rows: 6
+Filler: GRAY_STAINED_GLASS_PANE
+Items:
+  Critical Chance:
+    X: 1
+    Y: 1
+    Material: CLOCK
+    Name: "<gold>Critical cast chance"
+    Lore:
+      - "<gray>Current: <value>%"
+      - "<gray>Left click: increase"
+      - "<gray>Right click: decrease"
+    Action: CRITICAL_CHANCE
+  Critical Cooldown:
+    X: 2
+    Y: 1
+    Material: COMPASS
+    Name: "<gold>Critical cast cooldown"
+    Lore:
+      - "<gray>Current: <value> seconds"
+      - "<gray>Left click: increase"
+      - "<gray>Right click: decrease"
+    Action: CRITICAL_COOLDOWN
+  Critical Cast Expire:
+    X: 3
+    Y: 1
+    Material: REDSTONE_TORCH
+    Off Material: LEVER
+    Name: "<gold>Expire critical cast"
+    Lore:
+      - "<gray>Enabled: <status>"
+      - "<gray>Click to toggle"
+    Action: CRITICAL_CAST_EXPIRE
+  Critical Drop Multiplier:
+    X: 4
+    Y: 1
+    Material: CHEST
+    Name: "<gold>Critical drop multiplier"
+    Lore:
+      - "<gray>Current: <value>"
+      - "<gray>Left click: increase"
+      - "<gray>Right click: decrease"
+    Action: CRITICAL_DROP_MULTIPLIER
+  Bell On Bite:
+    X: 5
+    Y: 1
+    Material: BELL
+    Off Material: NOTE_BLOCK
+    Name: "<gold>Bell sound on bite"
+    Lore:
+      - "<gray>Enabled: <status>"
+      - "<gray>Click to toggle"
+    Action: BELL_ON_BITE
+  Fish Rarity:
+    X: 6
+    Y: 1
+    Material: COD
+    Off Material: PUFFERFISH
+    Name: "<gold>Fish rarity"
+    Lore:
+      - "<gray>Enabled: <status>"
+      - "<gray>Click to toggle"
+    Action: FISH_RARITY
+  No Bait No Rarity:
+    X: 7
+    Y: 1
+    Material: STRING
+    Off Material: BARRIER
+    Name: "<gold>Require bait for rarity"
+    Lore:
+      - "<gray>Enabled: <status>"
+      - "<gray>Click to toggle"
+    Action: NO_BAIT_NO_RARITY
+  Bait Display Name:
+    X: 1
+    Y: 2
+    Material: NAME_TAG
+    Off Material: PAPER
+    Name: "<gold>Allow named rods"
+    Lore:
+      - "<gray>Enabled: <status>"
+      - "<gray>Click to toggle"
+    Action: BAIT_DISPLAY_NAME
+  Bait Lore:
+    X: 2
+    Y: 2
+    Material: BOOK
+    Off Material: WRITABLE_BOOK
+    Name: "<gold>Allow rods with lore"
+    Lore:
+      - "<gray>Enabled: <status>"
+      - "<gray>Click to toggle"
+    Action: BAIT_LORE
+  Bait Enchants:
+    X: 3
+    Y: 2
+    Material: ENCHANTED_BOOK
+    Off Material: BOOK
+    Name: "<gold>Allow enchanted rods"
+    Lore:
+      - "<gray>Enabled: <status>"
+      - "<gray>Click to toggle"
+    Action: BAIT_ENCHANTS
+  AFK Challenges:
+    X: 4
+    Y: 2
+    Material: SKELETON_SKULL
+    Off Material: BARRIER
+    Name: "<gold>AFK challenges"
+    Lore:
+      - "<gray>Enabled: <status>"
+      - "<gray>Click to toggle"
+    Action: AFK_CHALLENGES
+  AFK Trigger:
+    X: 5
+    Y: 2
+    Material: TARGET
+    Name: "<gold>AFK trigger amount"
+    Lore:
+      - "<gray>Current: <value> catches"
+      - "<gray>Left click: increase"
+      - "<gray>Right click: decrease"
+    Action: AFK_TRIGGER
+  Economy Provider:
+    X: 6
+    Y: 2
+    Material: SUNFLOWER
+    Name: "<gold>Economy provider"
+    Lore:
+      - "<gray>Current: <value>"
+      - "<gray>Left click: next provider"
+      - "<gray>Right click: previous provider"
+    Action: ECONOMY_PROVIDER
+  AFK Skeleton:
+    X: 1
+    Y: 3
+    Material: SKELETON_SKULL
+    Off Material: BARRIER
+    Name: "<gold>AFK challenge: Skeleton"
+    Lore:
+      - "<gray>Enabled: <status>"
+      - "<gray>Click to toggle"
+    Action: "AFK_MOB:SKELETON"
+  AFK Zombie:
+    X: 2
+    Y: 3
+    Material: ZOMBIE_HEAD
+    Off Material: BARRIER
+    Name: "<gold>AFK challenge: Zombie"
+    Lore:
+      - "<gray>Enabled: <status>"
+      - "<gray>Click to toggle"
+    Action: "AFK_MOB:ZOMBIE"

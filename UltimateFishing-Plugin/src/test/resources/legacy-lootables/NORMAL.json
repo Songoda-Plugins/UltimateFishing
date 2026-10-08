@@ -1,0 +1,31 @@
+{
+  "Type": "NORMAL",
+  "Loot": [
+    {
+      "Type": "COD",
+      "Command": null,
+      "xp": 3,
+      "Name": "&bLegacy fish",
+      "Lore": ["&7Caught from the original table"],
+      "Enchantments": {"LUCK": 2, "RANDOM": 1},
+      "Burned Type": "COOKED_COD",
+      "Chance": 51.0,
+      "Min": 2,
+      "Max": 4,
+      "Wielded Enchantment Chance Overrides": {"LUCK:1": 50.9, "LUCK:2": 50.8},
+      "Damage Min": 10,
+      "Damage Max": 100,
+      "Looting": false,
+      "Looting Chance Increase": 0.5,
+      "Only Drop For": ["PLAYER"],
+      "Child Loot Drop Count Min": 1,
+      "Child Loot Drop Count Max": 2,
+      "Child Loot": [
+        {"Type": "SALMON", "Chance": 25.0},
+        {"Command": "give %player% diamond", "Chance": 10.0},
+        {"xp": 5, "Chance": 5.0, "requireCharged": true}
+      ],
+      "requireCharged": false
+    }
+  ]
+}

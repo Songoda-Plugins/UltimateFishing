@@ -1,0 +1,27 @@
+Title: "<gold>Sell Fish"
+Rows: 6
+Filler: LIGHT_BLUE_STAINED_GLASS_PANE
+Corner Filler: BLUE_STAINED_GLASS_PANE
+Items:
+  Price List:
+    X: 4
+    Y: 0
+    Material: BOOK
+    Name: "<gold><bold>Sell Prices"
+    Lore: []
+    Action: PRICE_LIST
+  Sell All:
+    X: 4
+    Y: 5
+    Material: SUNFLOWER
+    Name: "<green>Sell all"
+    Lore:
+      - "<gray>Sell for <price>"
+    Action: SELL_ALL
+  Bait Shop:
+    X: 8
+    Y: 5
+    Material: STRING
+    Name: "<gold>Access Bait Shop"
+    Lore: []
+    Action: BAIT_SHOP

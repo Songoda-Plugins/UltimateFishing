@@ -1,0 +1,21 @@
+Title: "<gold>Bait Shop"
+Rows: 4
+Filler: BLUE_STAINED_GLASS_PANE
+Corner Filler: BLUE_STAINED_GLASS_PANE
+Items:
+  Back:
+    X: 0
+    Y: 0
+    Material: ARROW
+    Name: "<green>Back"
+    Lore: []
+    Action: BACK_TO_SELL
+  Bait Entry:
+    X: 1
+    Y: 1
+    Material: STRING
+    Name: "<gold><bait>"
+    Lore:
+      - "<gray>Price: <gold><price>"
+      - "<gray>Click to purchase"
+    Action: BUY_BAIT

@@ -1,0 +1,28 @@
+Main:
+  Default Critical Cast Chance: 5
+  Critical Cast Cooldown: 30
+  Critical Cast Expire: false
+  Critical Drop Multiplier: 3
+  Play Bell Sound On Bite: true
+  Fish Rarity: true
+  No Bait No Rarity: false
+  Bait On Rod:
+    Displayname: true
+    Lore: true
+    Enchants: true
+  Economy: Vault
+AFK:
+  Challenges: true
+  Trigger Amount: 6
+  Mob List:
+    - SKELETON
+    - ZOMBIE
+System:
+  Language Mode: en_US
+Interfaces:
+  Back Item: ARROW
+  Next Item: ARROW
+  Glass Type 1: GRAY_STAINED_GLASS_PANE
+  Glass Type 2: BLUE_STAINED_GLASS_PANE
+  Glass Type 3: LIGHT_BLUE_STAINED_GLASS_PANE
+

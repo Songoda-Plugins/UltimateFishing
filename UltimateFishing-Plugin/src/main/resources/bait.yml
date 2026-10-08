@@ -1,0 +1,29 @@
+Bait:
+  Worms:
+    Color: "9"
+    Material: STRING
+    Sell Price: 4.99
+    Uses: 3
+    Target: [Tiny, Normal]
+    Bonus Chance: 100
+    Critical Chance: 10
+    Enchanted: false
+  Super Worms:
+    Color: c
+    Material: STRING
+    Sell Price: 19.99
+    Uses: 3
+    Target: [Large]
+    Bonus Chance: 15
+    Critical Chance: 15
+    Enchanted: false
+  Ultra Worms:
+    Color: "5"
+    Material: STRING
+    Sell Price: 49.99
+    Uses: 3
+    Target: [Huge]
+    Bonus Chance: 25
+    Critical Chance: 20
+    Enchanted: true
+

@@ -1,0 +1,38 @@
+Rarity:
+  Tiny:
+    Color: "9"
+    Chance: 5
+    Weight: 25
+    Extra Health: -2
+    Sell Price: 4.99
+    Broadcast: false
+    Lure Chance Change: -5
+    Tournament Value: 1
+  Normal:
+    Color: "7"
+    Chance: 50
+    Weight: 25
+    Extra Health: 0
+    Sell Price: 19.99
+    Broadcast: false
+    Lure Chance Change: -8
+    Tournament Value: 2
+  Large:
+    Color: c
+    Chance: 25
+    Weight: 50
+    Extra Health: 2
+    Sell Price: 49.99
+    Broadcast: false
+    Lure Chance Change: 5
+    Tournament Value: 3
+  Huge:
+    Color: "5"
+    Chance: 10
+    Weight: 100
+    Extra Health: 4
+    Sell Price: 99.99
+    Broadcast: true
+    Lure Chance Change: 8
+    Tournament Value: 5
+

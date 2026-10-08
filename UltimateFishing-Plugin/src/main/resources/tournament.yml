@@ -1,0 +1,25 @@
+Tournament:
+  Enabled: true
+  Minimum Players: 2
+  Default Duration: 300
+  Countdown Duration: 60
+  Auto Start:
+    Enabled: true
+    Min Interval: 30
+    Max Interval: 60
+    Name: "Auto Tournament"
+  Rewards:
+    Enabled: true
+    First Place:
+      Type: ECONOMY
+      Economy Amount: 1000.0
+      Items: []
+    Second Place:
+      Type: ECONOMY
+      Economy Amount: 500.0
+      Items: []
+    Third Place:
+      Type: ECONOMY
+      Economy Amount: 250.0
+      Items: []
+
