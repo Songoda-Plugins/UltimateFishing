@@ -1,26 +1,26 @@
 package com.songoda.ultimatefishing.gui;
 
-import com.songoda.ultimatefishing.config.gui.SellGuiConfig;
-import com.songoda.ultimatefishing.rarity.RarityManager;
-import net.vortexdevelopment.vinject.annotation.Inject;
+import com.songoda.core.gui.Gui;
+import com.songoda.core.text.AdventureUtils;
+import com.songoda.core.text.MiniMessagePlaceholder;
+import com.songoda.core.text.lang.Lang;
 import com.songoda.ultimatefishing.UltimateFishing;
+import com.songoda.ultimatefishing.api.rarity.RarityManager;
 import com.songoda.ultimatefishing.config.gui.GuiItemConfig;
+import com.songoda.ultimatefishing.config.gui.SellGuiConfig;
 import com.songoda.ultimatefishing.util.FoliaScheduler;
 import com.songoda.ultimatefishing.utils.EconomyUtil;
-import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
-import com.songoda.core.vortexcore.gui.Gui;
-import com.songoda.core.vortexcore.text.AdventureUtils;
-import com.songoda.core.vortexcore.text.lang.Lang;
-import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
+import com.songoda.core.compatibility.folia.SchedulerTask;
 import net.kyori.adventure.text.Component;
+import net.vortexdevelopment.vinject.annotation.Inject;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,13 +29,57 @@ import java.util.Map;
 
 @net.vortexdevelopment.vinject.annotation.component.Component
 public final class GUISell {
-    @Inject private EconomyUtil economyUtil;
-    @Inject private RarityManager rarityManager;
-    @Inject private SellGuiConfig sellGuiConfig;
-    @Inject private UltimateFishing plugin;
-    @Inject private GUIBaitShop baitShopGui;
+    @Inject
+    private EconomyUtil economyUtil;
+    @Inject
+    private RarityManager rarityManager;
+    @Inject
+    private SellGuiConfig sellGuiConfig;
+    @Inject
+    private UltimateFishing plugin;
+    @Inject
+    private GUIBaitShop baitShopGui;
+
+    private static ItemStack transferToInput(Inventory inventory, ItemStack source, int rows, Map<String, GuiItemConfig> items) {
+        if (source == null || source.getType().isAir()) {
+            return source;
+        }
+        ItemStack remaining = source.clone();
+        for (int pass = 0; pass < 2; pass++) {
+            for (int slot = 0; slot < inventory.getSize() && remaining.getAmount() > 0; slot++) {
+                if (!isInputSlot(slot, rows, items)) {
+                    continue;
+                }
+                ItemStack existing = inventory.getItem(slot);
+                boolean empty = existing == null || existing.getType().isAir();
+                if ((pass == 0 && (empty || !existing.isSimilar(remaining))) || (pass == 1 && !empty)) {
+                    continue;
+                }
+                int capacity = Math.min(inventory.getMaxStackSize(), remaining.getMaxStackSize()) - (empty ? 0 : existing.getAmount());
+                int amount = Math.min(Math.max(0, capacity), remaining.getAmount());
+                if (amount > 0) {
+                    ItemStack updated = empty ? remaining.clone() : existing.clone();
+                    updated.setAmount((empty ? 0 : existing.getAmount()) + amount);
+                    inventory.setItem(slot, updated);
+                    remaining.setAmount(remaining.getAmount() - amount);
+                }
+            }
+        }
+        return remaining.getAmount() == 0 ? null : remaining;
+    }
+
+    private static boolean isInputSlot(int slot, int rows, Map<String, GuiItemConfig> items) {
+        int x = slot % 9;
+        int y = slot / 9;
+        if (y == 0 || y >= rows - 1 || x == 0 || x == 8) {
+            return false;
+        }
+        return items.values().stream().noneMatch(item -> item.getY() * 9 + item.getX() == slot);
+    }
+
     public void open(Player player) {
-        FoliaScheduler.runForEntity(plugin, player, () -> openOwned(player), () -> { });
+        FoliaScheduler.runForEntity(plugin, player, () -> openOwned(player), () -> {
+        });
     }
 
     private void openOwned(Player player) {
@@ -66,7 +110,7 @@ public final class GUISell {
                 event.setCancelled(true);
             }
         });
-        ScheduledTask[] updateTask = new ScheduledTask[1];
+        SchedulerTask[] updateTask = new SchedulerTask[1];
         for (Map.Entry<String, GuiItemConfig> configured : config.getItems().entrySet()) {
             GuiItemConfig itemSettings = configured.getValue();
             if (!FishingGuiItems.visible(itemSettings, player)) {
@@ -108,16 +152,18 @@ public final class GUISell {
                 }
                 Lang.send(player, "Events.Sell Success", new MiniMessagePlaceholder("total", economyUtil.format(total)));
                 player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, 1.0f, 1.0f);
-                FoliaScheduler.runForEntity(plugin, player, player::closeInventory, () -> { });
+                FoliaScheduler.runForEntity(plugin, player, player::closeInventory, () -> {
+                });
             }, itemSettings.getX(), itemSettings.getY());
         }
         updateTask[0] = FoliaScheduler.runForEntityTimer(plugin, player,
-                task -> updateSellButton(gui, config.getItems(), config.getItems().values().stream()
+                () -> updateSellButton(gui, config.getItems(), config.getItems().values().stream()
                         .filter(item -> "SELL_ALL".equalsIgnoreCase(item.getAction())).findFirst().orElse(null)),
-                () -> { }, 7L, 7L);
+                () -> {
+                }, 7L, 7L);
         gui.setOnClose(event -> {
             if (updateTask[0] != null) {
-                updateTask[0].cancel();
+                FoliaScheduler.cancel(updateTask[0]);
             }
             for (int i = 0; i < gui.getInventory().getSize(); i++) {
                 if (!isInputSlot(i, rows, config.getItems())) {
@@ -141,12 +187,12 @@ public final class GUISell {
         ItemMeta meta = item.getItemMeta();
         List<Component> lore = meta.lore() == null ? new ArrayList<>() : new ArrayList<>(meta.lore());
         for (var rarity : rarityManager.getRarities()) {
-            ChatColor color = rarity.getColor().isEmpty() ? ChatColor.WHITE : ChatColor.getByChar(rarity.getColor().charAt(0));
+            ChatColor color = rarity.color().isEmpty() ? ChatColor.WHITE : ChatColor.getByChar(rarity.color().charAt(0));
             String colorName = color == null ? "white" : color.name().toLowerCase(Locale.ROOT);
-            Component rarityName = AdventureUtils.formatComponent("<" + colorName + "><bold>" + rarity.getRarity());
+            Component rarityName = AdventureUtils.formatComponent("<" + colorName + "><bold>" + rarity.rarity());
             lore.add(Lang.getComponent("GUI.Sell Price Entry",
                     new MiniMessagePlaceholder("rarity", rarityName),
-                    new MiniMessagePlaceholder("price", economyUtil.format(rarity.getSellPrice()))));
+                    new MiniMessagePlaceholder("price", economyUtil.format(rarity.sellPrice()))));
         }
         meta.lore(lore);
         item.setItemMeta(meta);
@@ -174,47 +220,10 @@ public final class GUISell {
                 ItemStack stack = inventory.getItem(slot);
                 var rarity = rarityManager.getRarity(stack);
                 if (rarity != null) {
-                    total += stack.getAmount() * rarity.getSellPrice();
+                    total += stack.getAmount() * rarity.sellPrice();
                 }
             }
         }
         return total;
-    }
-
-    private static ItemStack transferToInput(Inventory inventory, ItemStack source, int rows, Map<String, GuiItemConfig> items) {
-        if (source == null || source.getType().isAir()) {
-            return source;
-        }
-        ItemStack remaining = source.clone();
-        for (int pass = 0; pass < 2; pass++) {
-            for (int slot = 0; slot < inventory.getSize() && remaining.getAmount() > 0; slot++) {
-                if (!isInputSlot(slot, rows, items)) {
-                    continue;
-                }
-                ItemStack existing = inventory.getItem(slot);
-                boolean empty = existing == null || existing.getType().isAir();
-                if ((pass == 0 && (empty || !existing.isSimilar(remaining))) || (pass == 1 && !empty)) {
-                    continue;
-                }
-                int capacity = Math.min(inventory.getMaxStackSize(), remaining.getMaxStackSize()) - (empty ? 0 : existing.getAmount());
-                int amount = Math.min(Math.max(0, capacity), remaining.getAmount());
-                if (amount > 0) {
-                    ItemStack updated = empty ? remaining.clone() : existing.clone();
-                    updated.setAmount((empty ? 0 : existing.getAmount()) + amount);
-                    inventory.setItem(slot, updated);
-                    remaining.setAmount(remaining.getAmount() - amount);
-                }
-            }
-        }
-        return remaining.getAmount() == 0 ? null : remaining;
-    }
-
-    private static boolean isInputSlot(int slot, int rows, Map<String, GuiItemConfig> items) {
-        int x = slot % 9;
-        int y = slot / 9;
-        if (y == 0 || y >= rows - 1 || x == 0 || x == 8) {
-            return false;
-        }
-        return items.values().stream().noneMatch(item -> item.getY() * 9 + item.getX() == slot);
     }
 }

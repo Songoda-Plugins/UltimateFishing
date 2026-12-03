@@ -12,15 +12,16 @@ import java.nio.file.StandardCopyOption;
 import java.util.Map;
 import java.util.Objects;
 
-/** Imports the legacy interface materials while preserving customized modern GUI values. */
+/**
+ * Imports the legacy interface materials while preserving customized modern GUI values.
+ */
 public final class LegacyGuiStyleMigration {
     private LegacyGuiStyleMigration() {
     }
 
     public static boolean migrate(Path legacyConfigPath, Path guiDirectory, Map<String, InputStream> defaults) throws IOException {
         YamlConfiguration legacy = YamlConfiguration.loadConfiguration(legacyConfigPath.toFile());
-        String language = legacy.getString("System.Language Mode", "en_US");
-        if (!language.matches("[A-Za-z0-9_-]+") || !Files.isRegularFile(legacyConfigPath.resolveSibling(language + ".lang"))) {
+        if (!hasLegacyStyleSource(legacy, legacyConfigPath)) {
             return false;
         }
         boolean changed = false;
@@ -60,6 +61,15 @@ public final class LegacyGuiStyleMigration {
             changed = true;
         }
         return changed;
+    }
+
+    private static boolean hasLegacyStyleSource(YamlConfiguration legacy, Path legacyConfigPath) {
+        if (legacy.getBoolean("Migration.Legacy Settings Imported")) {
+            return true;
+        }
+        String language = legacy.getString("System.Language Mode", "en_US");
+        return language.matches("[A-Za-z0-9_-]+")
+                && Files.isRegularFile(legacyConfigPath.resolveSibling(language + ".lang"));
     }
 
     private static void copyMaterial(YamlConfiguration gui, YamlConfiguration bundled, String key, String value) {

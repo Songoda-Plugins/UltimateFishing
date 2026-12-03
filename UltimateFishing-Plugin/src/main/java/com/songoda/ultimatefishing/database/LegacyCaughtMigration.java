@@ -1,12 +1,14 @@
 package com.songoda.ultimatefishing.database;
 
-import com.songoda.core.vortexcore.database.DataMigration;
+import com.songoda.core.database.DataMigration;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-/** Keeps the legacy caught-fish table available for the one-time player-data import. */
+/**
+ * Keeps the legacy caught-fish table available for the one-time player-data import.
+ */
 public final class LegacyCaughtMigration extends DataMigration {
     public LegacyCaughtMigration() {
         super(1);

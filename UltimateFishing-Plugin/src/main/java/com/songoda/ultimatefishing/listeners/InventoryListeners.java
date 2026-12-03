@@ -1,20 +1,22 @@
 package com.songoda.ultimatefishing.listeners;
 
-import com.songoda.ultimatefishing.bait.BaitManager;
+import com.songoda.core.vinject.annotation.RegisterListener;
+import com.songoda.ultimatefishing.api.bait.Bait;
+import com.songoda.ultimatefishing.api.bait.BaitManager;
 import net.vortexdevelopment.vinject.annotation.Inject;
-import com.songoda.ultimatefishing.bait.Bait;
-import com.songoda.core.vortexcore.vinject.annotation.RegisterListener;
 import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 
 @RegisterListener
 public final class InventoryListeners implements Listener {
-    @Inject private BaitManager baitManager;
+    @Inject
+    private BaitManager baitManager;
+
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onInventoryClick(InventoryClickEvent event) {
         if (event.getClickedInventory() == null || (event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT)) {
@@ -38,6 +40,6 @@ public final class InventoryListeners implements Listener {
         ItemStack remainingBait = cursor.clone();
         remainingBait.setAmount(cursor.getAmount() - 1);
         event.setCurrentItem(result);
-        event.setCursor(remainingBait.getAmount() > 0 ? remainingBait : null);
+        event.getView().setCursor(remainingBait.getAmount() > 0 ? remainingBait : null);
     }
 }

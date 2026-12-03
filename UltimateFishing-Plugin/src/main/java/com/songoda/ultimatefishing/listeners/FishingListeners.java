@@ -1,9 +1,9 @@
 package com.songoda.ultimatefishing.listeners;
 
+import com.songoda.core.vinject.annotation.RegisterListener;
 import com.songoda.ultimatefishing.FishingHandler;
-import com.songoda.ultimatefishing.tournament.TournamentManager;
+import com.songoda.ultimatefishing.api.tournament.TournamentManager;
 import net.vortexdevelopment.vinject.annotation.Inject;
-import com.songoda.core.vortexcore.vinject.annotation.RegisterListener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -13,8 +13,10 @@ import org.bukkit.event.player.PlayerQuitEvent;
 
 @RegisterListener
 public final class FishingListeners implements Listener {
-    @Inject private FishingHandler fishingHandler;
-    @Inject private TournamentManager tournamentManager;
+    @Inject
+    private FishingHandler fishingHandler;
+    @Inject
+    private TournamentManager tournamentManager;
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onFish(PlayerFishEvent event) {

@@ -10,7 +10,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.zip.GZIPInputStream;
 
-/** Reads the legacy item tags without depending on a particular server's NMS classes. */
+/**
+ * Reads the legacy item tags without depending on a particular server's NMS classes.
+ */
 final class LegacyBaitMetadata {
     private LegacyBaitMetadata() {
     }

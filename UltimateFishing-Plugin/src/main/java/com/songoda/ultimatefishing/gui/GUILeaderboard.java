@@ -1,37 +1,54 @@
 package com.songoda.ultimatefishing.gui;
 
-import com.songoda.ultimatefishing.config.gui.LeaderboardGuiConfig;
-import com.songoda.ultimatefishing.player.PlayerManager;
-import com.songoda.ultimatefishing.rarity.RarityManager;
-import net.vortexdevelopment.vinject.annotation.Inject;
+import com.songoda.core.gui.Gui;
+import com.songoda.core.text.AdventureUtils;
+import com.songoda.core.text.MiniMessagePlaceholder;
 import com.songoda.ultimatefishing.UltimateFishing;
+import com.songoda.ultimatefishing.api.player.FishingPlayer;
+import com.songoda.ultimatefishing.api.player.PlayerManager;
+import com.songoda.ultimatefishing.api.rarity.RarityManager;
 import com.songoda.ultimatefishing.config.gui.GuiItemConfig;
-import com.songoda.ultimatefishing.player.FishingPlayer;
+import com.songoda.ultimatefishing.config.gui.LeaderboardGuiConfig;
 import com.songoda.ultimatefishing.util.FoliaScheduler;
-import com.songoda.core.vortexcore.gui.Gui;
-import com.songoda.core.vortexcore.text.AdventureUtils;
-import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
 import net.kyori.adventure.text.Component;
+import net.vortexdevelopment.vinject.annotation.Inject;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.SkullMeta;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.IntStream;
 
 @net.vortexdevelopment.vinject.annotation.component.Component
 public final class GUILeaderboard {
-    @Inject private RarityManager rarityManager;
-    @Inject private PlayerManager playerManager;
-    @Inject private LeaderboardGuiConfig leaderboardGuiConfig;
-    @Inject private UltimateFishing plugin;
+    @Inject
+    private RarityManager rarityManager;
+    @Inject
+    private PlayerManager playerManager;
+    @Inject
+    private LeaderboardGuiConfig leaderboardGuiConfig;
+    @Inject
+    private UltimateFishing plugin;
+
+    private static List<Component> itemLore(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        return meta.lore() == null ? new ArrayList<>() : new ArrayList<>(meta.lore());
+    }
+
+    private static void setItemLore(ItemStack item, List<Component> lore) {
+        ItemMeta meta = item.getItemMeta();
+        meta.lore(lore);
+        item.setItemMeta(meta);
+    }
+
     public void open(Player player) {
-        FoliaScheduler.runForEntity(plugin, player, () -> openOwned(player), () -> { });
+        FoliaScheduler.runForEntity(plugin, player, () -> openOwned(player), () -> {
+        });
     }
 
     private void openOwned(Player player) {
@@ -83,9 +100,13 @@ public final class GUILeaderboard {
             OfflinePlayer target = plugin.getServer().getOfflinePlayer(fishing.getUniqueId());
             String name = target.getName() == null ? fishing.getUniqueId().toString().substring(0, 8) : target.getName();
             ItemStack icon = FishingGuiItems.build(entry, Material.PLAYER_HEAD,
-                            new MiniMessagePlaceholder("position", place),
-                            new MiniMessagePlaceholder("username", name),
-                            new MiniMessagePlaceholder("score", fishing.getScore(rarityManager)));
+                    new MiniMessagePlaceholder("position", place),
+                    new MiniMessagePlaceholder("username", name),
+                    new MiniMessagePlaceholder("score", fishing.getScore(rarityManager)));
+            if (icon.getItemMeta() instanceof SkullMeta skullMeta) {
+                skullMeta.setOwningPlayer(target);
+                icon.setItemMeta(skullMeta);
+            }
             addCaughtRarityLore(icon, config.getItems().get("Rarity Catch Entry"), fishing, plugin);
             int slot = slots[index - page * pageSize];
             gui.addItem(icon, (event, holder, item) -> event.setCancelled(true), slot % 9, slot / 9);
@@ -105,13 +126,14 @@ public final class GUILeaderboard {
             String action = FishingGuiItems.action(itemSettings, event);
             int target = "PREVIOUS_PAGE".equalsIgnoreCase(action) ? page - 1 : "NEXT_PAGE".equalsIgnoreCase(action) ? page + 1 : page;
             if (target >= 0 && target <= lastPage && target != page) {
-                FoliaScheduler.runForEntity(plugin, player, () -> openOwned(player, target), () -> { });
+                FoliaScheduler.runForEntity(plugin, player, () -> openOwned(player, target), () -> {
+                });
             }
         }, itemSettings.getX(), itemSettings.getY());
     }
 
     private void addRarityWeights(Gui gui, GuiItemConfig itemSettings, GuiItemConfig lineSettings,
-                                         UltimateFishing plugin) {
+                                  UltimateFishing plugin) {
         if (itemSettings == null) {
             return;
         }
@@ -120,8 +142,8 @@ public final class GUILeaderboard {
             List<Component> lore = itemLore(icon);
             for (var rarity : rarityManager.getRarities()) {
                 lore.add(AdventureUtils.formatComponent(lineSettings.getName(),
-                        new MiniMessagePlaceholder("rarity", rarity.getRarity()),
-                        new MiniMessagePlaceholder("weight", rarity.getWeight())));
+                        new MiniMessagePlaceholder("rarity", rarity.rarity()),
+                        new MiniMessagePlaceholder("weight", rarity.weight())));
             }
             setItemLore(icon, lore);
         }
@@ -129,27 +151,16 @@ public final class GUILeaderboard {
     }
 
     private void addCaughtRarityLore(ItemStack icon, GuiItemConfig lineSettings, FishingPlayer fishing,
-                                            UltimateFishing plugin) {
+                                     UltimateFishing plugin) {
         if (lineSettings == null || lineSettings.getName() == null) {
             return;
         }
         List<Component> lore = itemLore(icon);
         for (var rarity : rarityManager.getRarities()) {
             lore.add(AdventureUtils.formatComponent(lineSettings.getName(),
-                    new MiniMessagePlaceholder("rarity", rarity.getRarity()),
+                    new MiniMessagePlaceholder("rarity", rarity.rarity()),
                     new MiniMessagePlaceholder("amount", fishing.getCaught(rarity))));
         }
         setItemLore(icon, lore);
-    }
-
-    private static List<Component> itemLore(ItemStack item) {
-        ItemMeta meta = item.getItemMeta();
-        return meta.lore() == null ? new ArrayList<>() : new ArrayList<>(meta.lore());
-    }
-
-    private static void setItemLore(ItemStack item, List<Component> lore) {
-        ItemMeta meta = item.getItemMeta();
-        meta.lore(lore);
-        item.setItemMeta(meta);
     }
 }

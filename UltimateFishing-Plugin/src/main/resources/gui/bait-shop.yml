@@ -8,7 +8,7 @@ Items:
     Y: 0
     Material: ARROW
     Name: "<green>Back"
-    Lore: []
+    Lore: [ ]
     Action: BACK_TO_SELL
   Bait Entry:
     X: 1

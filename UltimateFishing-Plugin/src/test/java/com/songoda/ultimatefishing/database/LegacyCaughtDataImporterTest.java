@@ -37,6 +37,7 @@ class LegacyCaughtDataImporterTest {
         assertEquals(7, data.records().get(0).amount());
         assertEquals("Tiny", data.records().get(1).rarity());
         assertEquals(4, data.records().get(1).amount());
+        assertEquals(1, data.invalidRows());
         assertTrue(Files.isRegularFile(databasePath));
     }
 
@@ -52,5 +53,6 @@ class LegacyCaughtDataImporterTest {
 
         assertFalse(data.tablePresent());
         assertTrue(data.records().isEmpty());
+        assertEquals(0, data.invalidRows());
     }
 }

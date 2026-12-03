@@ -13,13 +13,17 @@ Tournament:
     First Place:
       Type: ECONOMY
       Economy Amount: 1000.0
-      Items: []
+      Items:
+        - DIAMOND:5
+        - EMERALD:10
     Second Place:
       Type: ECONOMY
       Economy Amount: 500.0
-      Items: []
+      Items:
+        - GOLD_INGOT:10
     Third Place:
       Type: ECONOMY
       Economy Amount: 250.0
-      Items: []
+      Items:
+        - IRON_INGOT:15
 

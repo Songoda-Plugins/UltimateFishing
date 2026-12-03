@@ -48,6 +48,17 @@ class LegacyGuiStyleMigrationTest {
         }
     }
 
+    @Test
+    void importsStyleAfterLegacySettingsWithoutLocaleFile() throws Exception {
+        prepareLegacyConfig();
+        Files.deleteIfExists(directory.resolve("en_US.lang"));
+        Path gui = prepareGui("leaderboard.yml");
+        try (InputStream defaults = getClass().getResourceAsStream("/gui/leaderboard.yml")) {
+            assertTrue(LegacyGuiStyleMigration.migrate(directory.resolve("config.yml"), gui.getParent(), Map.of("leaderboard.yml", defaults)));
+        }
+        assertEquals("RED_STAINED_GLASS_PANE", YamlConfiguration.loadConfiguration(gui.toFile()).getString("Filler"));
+    }
+
     private void prepareLegacyConfig() throws Exception {
         Path config = directory.resolve("config.yml");
         Files.writeString(config, "Interfaces:\n  Glass Type 2: 13\n  Glass Type 3: 14\n  Back Item: GOLD_NUGGET\n  Next Item: DIAMOND\nSystem:\n  Language Mode: en_US\n");

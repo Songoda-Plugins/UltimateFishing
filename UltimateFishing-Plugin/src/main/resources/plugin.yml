@@ -1,7 +1,7 @@
 name: ${project.name}
 version: ${project.version}
 main: com.songoda.ultimatefishing.UltimateFishing
-api-version: '1.21'
+api-version: '1.18'
 folia-supported: true
 softdepend:
   - Vault
@@ -10,12 +10,13 @@ softdepend:
 commands:
   uf:
     description: UltimateFishing commands
-    aliases: [ultimatefishing]
+    aliases: [ ultimatefishing ]
 permissions:
   ultimatefishing.*:
     default: op
     children:
       ultimatefishing.admin: true
+      ultimatefishing.resetplayer: true
       ultimatefishing.sell: true
       ultimatefishing.sellall: true
       ultimatefishing.baitshop: true
@@ -27,6 +28,10 @@ permissions:
       ultimatefishing.tournament.start: true
       ultimatefishing.tournament.stop: true
   ultimatefishing.admin:
+    default: op
+    children:
+      ultimatefishing.resetplayer: true
+  ultimatefishing.resetplayer:
     default: op
   ultimatefishing.sell:
     default: op

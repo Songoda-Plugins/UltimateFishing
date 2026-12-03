@@ -1,18 +1,18 @@
 package com.songoda.ultimatefishing.gui;
 
-import com.songoda.ultimatefishing.config.gui.BaitShopGuiConfig;
-import com.songoda.ultimatefishing.bait.BaitManager;
-import net.vortexdevelopment.vinject.annotation.Inject;
-import net.vortexdevelopment.vinject.annotation.component.Component;
+import com.songoda.core.gui.Gui;
+import com.songoda.core.text.AdventureUtils;
+import com.songoda.core.text.MiniMessagePlaceholder;
+import com.songoda.core.text.lang.Lang;
 import com.songoda.ultimatefishing.UltimateFishing;
-import com.songoda.ultimatefishing.bait.Bait;
+import com.songoda.ultimatefishing.api.bait.Bait;
+import com.songoda.ultimatefishing.api.bait.BaitManager;
+import com.songoda.ultimatefishing.config.gui.BaitShopGuiConfig;
 import com.songoda.ultimatefishing.config.gui.GuiItemConfig;
 import com.songoda.ultimatefishing.util.FoliaScheduler;
 import com.songoda.ultimatefishing.utils.EconomyUtil;
-import com.songoda.core.vortexcore.gui.Gui;
-import com.songoda.core.vortexcore.text.AdventureUtils;
-import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
-import com.songoda.core.vortexcore.text.lang.Lang;
+import net.vortexdevelopment.vinject.annotation.Inject;
+import net.vortexdevelopment.vinject.annotation.component.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -21,17 +21,29 @@ import java.util.Map;
 
 @Component
 public final class GUIBaitShop {
-    @Inject private EconomyUtil economyUtil;
-    @Inject private BaitManager baitManager;
-    @Inject private BaitShopGuiConfig baitShopGuiConfig;
-    @Inject private UltimateFishing plugin;
+    @Inject
+    private EconomyUtil economyUtil;
+    @Inject
+    private BaitManager baitManager;
+    @Inject
+    private BaitShopGuiConfig baitShopGuiConfig;
+    @Inject
+    private UltimateFishing plugin;
+
+    private static boolean reservedSlot(int slot, int rows, GuiItemConfig entry, Map<String, GuiItemConfig> items) {
+        if (slot % 9 == 0 || slot % 9 == 8 || slot / 9 == 0 || slot / 9 == rows - 1) {
+            return true;
+        }
+        return items.values().stream().anyMatch(item -> item != entry && slot == item.getX() + item.getY() * 9);
+    }
 
     public void open(Player player) {
         open(player, null);
     }
 
     public void open(Player player, Runnable onBack) {
-        FoliaScheduler.runForEntity(plugin, player, () -> openOwned(player, onBack), () -> { });
+        FoliaScheduler.runForEntity(plugin, player, () -> openOwned(player, onBack), () -> {
+        });
     }
 
     private void openOwned(Player player, Runnable onBack) {
@@ -101,12 +113,5 @@ public final class GUIBaitShop {
                     item.getX(), item.getY());
         }
         gui.show(player);
-    }
-
-    private static boolean reservedSlot(int slot, int rows, GuiItemConfig entry, Map<String, GuiItemConfig> items) {
-        if (slot % 9 == 0 || slot % 9 == 8 || slot / 9 == 0 || slot / 9 == rows - 1) {
-            return true;
-        }
-        return items.values().stream().anyMatch(item -> item != entry && slot == item.getX() + item.getY() * 9);
     }
 }

@@ -1,155 +1,152 @@
 package com.songoda.ultimatefishing.utils;
 
+import com.songoda.core.hooks.plugin.playerpoints.PlayerPointsHook;
+import com.songoda.core.hooks.plugin.playerpoints.PlayerPointsWrapper;
+import com.songoda.core.hooks.plugin.reserve.ReserveHook;
+import com.songoda.core.hooks.plugin.reserve.ReserveWrapper;
+import com.songoda.core.hooks.plugin.vault.EconomyHook;
+import com.songoda.core.hooks.plugin.vault.EconomyWrapper;
+import com.songoda.core.text.lang.Lang;
 import com.songoda.ultimatefishing.config.UltimateFishingConfig;
 import net.vortexdevelopment.vinject.annotation.Inject;
 import net.vortexdevelopment.vinject.annotation.component.Component;
-import com.songoda.core.vortexcore.text.lang.Lang;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
-import org.bukkit.plugin.Plugin;
 
-import java.lang.reflect.Method;
 import java.math.BigDecimal;
+import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 @Component
 public final class EconomyUtil {
 
-    @Inject private UltimateFishingConfig settings;
+    @Inject
+    private UltimateFishingConfig settings;
 
 
+    /**
+     * Withdraws the configured economy amount from a player.
+     *
+     * @param player the player account
+     * @param amount the amount to withdraw
+     * @return true when the configured provider completes the transaction
+     */
     public boolean withdraw(OfflinePlayer player, double amount) {
         if (!Double.isFinite(amount) || amount < 0) {
             return false;
         }
-        String provider = provider();
         try {
-            return switch (provider) {
-                case "PlayerPoints" -> (boolean) invoke(playerPointsApi(), "take", UUID.class, int.class,
-                        player.getUniqueId(), points(amount));
-                case "Reserve" -> (boolean) invoke(reserveEconomy(), "removeHoldings", UUID.class, BigDecimal.class,
-                        player.getUniqueId(), BigDecimal.valueOf(amount));
-                default -> vaultTransaction("withdrawPlayer", player, amount);
+            return switch (provider()) {
+                case "PLAYERPOINTS" -> playerPoints()
+                        .map(economy -> economy.withdraw(player.getUniqueId(), points(amount)))
+                        .orElse(false);
+                case "RESERVE" -> reserve()
+                        .map(economy -> economy.withdraw(player.getUniqueId(), BigDecimal.valueOf(amount)))
+                        .orElse(false);
+                case "VAULT" -> vault()
+                        .map(economy -> economy.withdraw(player, amount))
+                        .orElse(false);
+                default -> false;
             };
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+        } catch (RuntimeException | LinkageError exception) {
             return false;
         }
     }
 
+    /**
+     * Deposits the configured economy amount to a player.
+     *
+     * @param player the player account
+     * @param amount the amount to deposit
+     * @return true when the configured provider completes the transaction
+     */
     public boolean deposit(OfflinePlayer player, double amount) {
         if (!Double.isFinite(amount) || amount < 0) {
             return false;
         }
-        String provider = provider();
         try {
-            return switch (provider) {
-                case "PlayerPoints" -> (boolean) invoke(playerPointsApi(), "give", UUID.class, int.class,
-                        player.getUniqueId(), points(amount));
-                case "Reserve" -> (boolean) invoke(reserveEconomy(), "addHoldings", UUID.class, BigDecimal.class,
-                        player.getUniqueId(), BigDecimal.valueOf(amount));
-                default -> vaultTransaction("depositPlayer", player, amount);
+            return switch (provider()) {
+                case "PLAYERPOINTS" -> playerPoints()
+                        .map(economy -> economy.deposit(player.getUniqueId(), points(amount)))
+                        .orElse(false);
+                case "RESERVE" -> reserve()
+                        .map(economy -> economy.deposit(player.getUniqueId(), BigDecimal.valueOf(amount)))
+                        .orElse(false);
+                case "VAULT" -> vault()
+                        .map(economy -> economy.deposit(player, amount))
+                        .orElse(false);
+                default -> false;
             };
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+        } catch (RuntimeException | LinkageError exception) {
             return false;
         }
     }
 
+    /**
+     * Checks whether a player has the configured economy amount.
+     *
+     * @param player the player account
+     * @param amount the amount to check
+     * @return true when the player has enough funds
+     */
     public boolean has(OfflinePlayer player, double amount) {
         if (!Double.isFinite(amount) || amount < 0) {
             return false;
         }
-        String provider = provider();
         try {
-            return switch (provider) {
-                case "PlayerPoints" -> ((Number) invoke(playerPointsApi(), "look", UUID.class, player.getUniqueId())).intValue()
-                        >= points(amount);
-                case "Reserve" -> (boolean) invoke(reserveEconomy(), "hasHoldings", UUID.class, BigDecimal.class,
-                        player.getUniqueId(), BigDecimal.valueOf(amount));
-                default -> {
-                    Object economy = vaultEconomy();
-                    yield economy != null && (boolean) invoke(economy, "has", OfflinePlayer.class, double.class, player, amount);
-                }
+            return switch (provider()) {
+                case "PLAYERPOINTS" -> playerPoints()
+                        .map(economy -> economy.has(player.getUniqueId(), points(amount)))
+                        .orElse(false);
+                case "RESERVE" -> reserve()
+                        .map(economy -> economy.has(player.getUniqueId(), BigDecimal.valueOf(amount)))
+                        .orElse(false);
+                case "VAULT" -> vault()
+                        .map(economy -> economy.has(player, amount))
+                        .orElse(false);
+                default -> false;
             };
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+        } catch (RuntimeException | LinkageError exception) {
             return false;
         }
     }
 
+    /**
+     * Formats the amount using the configured UltimateFishing locale.
+     *
+     * @param amount the amount to format
+     * @return the localized amount
+     */
     public String format(double amount) {
         return Lang.getString("General.Economy Format").replace("<cost>", String.valueOf(amount));
     }
 
-    private boolean vaultTransaction(String methodName, OfflinePlayer player, double amount)
-            throws ReflectiveOperationException {
-        Object economy = vaultEconomy();
-        if (economy == null) {
-            return false;
+    private Optional<PlayerPointsWrapper> playerPoints() {
+        if (!Bukkit.getPluginManager().isPluginEnabled("PlayerPoints")) {
+            return Optional.empty();
         }
-        Object response = invoke(economy, methodName, OfflinePlayer.class, double.class, player, amount);
-        return response != null && (boolean) invoke(response, "transactionSuccess");
+        return PlayerPointsHook.getEconomy();
     }
 
-    private Object vaultEconomy() throws ReflectiveOperationException {
-        Class<?> economyType = Class.forName("net.milkbowl.vault.economy.Economy");
-        Object registration = Bukkit.getServicesManager().getRegistration(economyType);
-        return registration == null ? null : invoke(registration, "getProvider");
-    }
-
-    private Object playerPointsApi() throws ReflectiveOperationException {
-        return invoke(plugin("PlayerPoints"), "getAPI");
-    }
-
-    private Object reserveEconomy() throws ReflectiveOperationException {
-        Object reserve = invokeStatic(pluginClass("Reserve", "net.tnemc.core.Reserve"), "instance");
-        if (!(boolean) invoke(reserve, "economyProvided")) {
-            throw new IllegalStateException("Reserve does not currently provide an economy");
+    private Optional<ReserveWrapper> reserve() {
+        if (!Bukkit.getPluginManager().isPluginEnabled("Reserve")) {
+            return Optional.empty();
         }
-        return invoke(reserve, "economy");
+        return ReserveHook.getEconomy();
+    }
+
+    private Optional<EconomyWrapper> vault() {
+        return EconomyHook.getEconomy();
     }
 
     private String provider() {
         String configured = settings.getEconomy();
-        if ("PlayerPoints".equalsIgnoreCase(configured)) {
-            return "PlayerPoints";
-        }
-        if ("Reserve".equalsIgnoreCase(configured)) {
-            return "Reserve";
-        }
-        return "Vault";
-    }
-
-    private Plugin plugin(String name) {
-        Plugin plugin = Bukkit.getPluginManager().getPlugin(name);
-        if (plugin == null || !plugin.isEnabled()) {
-            throw new IllegalStateException(name + " is unavailable");
-        }
-        return plugin;
-    }
-
-    private Class<?> pluginClass(String pluginName, String className) throws ClassNotFoundException {
-        return Class.forName(className, true, plugin(pluginName).getClass().getClassLoader());
+        return configured == null ? "" : configured.trim().toUpperCase(Locale.ROOT);
     }
 
     private int points(double amount) {
         return Math.toIntExact((long) Math.ceil(amount));
     }
 
-    private Object invokeStatic(Class<?> type, String methodName) throws ReflectiveOperationException {
-        return type.getMethod(methodName).invoke(null);
-    }
-
-    private Object invoke(Object target, String methodName) throws ReflectiveOperationException {
-        return target.getClass().getMethod(methodName).invoke(target);
-    }
-
-    private Object invoke(Object target, String methodName, Class<?> parameterType, Object argument)
-            throws ReflectiveOperationException {
-        return target.getClass().getMethod(methodName, parameterType).invoke(target, argument);
-    }
-
-    private Object invoke(Object target, String methodName, Class<?> firstType, Class<?> secondType,
-                                  Object firstArgument, Object secondArgument) throws ReflectiveOperationException {
-        Method method = target.getClass().getMethod(methodName, firstType, secondType);
-        return method.invoke(target, firstArgument, secondArgument);
-    }
 }

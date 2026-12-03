@@ -8,7 +8,7 @@ Items:
     Y: 0
     Material: BOOK
     Name: "<gold><bold>Sell Prices"
-    Lore: []
+    Lore: [ ]
     Action: PRICE_LIST
   Sell All:
     X: 4
@@ -23,5 +23,5 @@ Items:
     Y: 5
     Material: STRING
     Name: "<gold>Access Bait Shop"
-    Lore: []
+    Lore: [ ]
     Action: BAIT_SHOP

@@ -8,7 +8,7 @@ Items:
     Y: 0
     Material: BOOK
     Name: "<gold><bold>Rarity Weight"
-    Lore: []
+    Lore: [ ]
     Action: RARITY_WEIGHTS
   Entry:
     X: 1
@@ -23,14 +23,14 @@ Items:
     Y: -1
     Material: AIR
     Name: "<rarity> <gray>- <green><weight>"
-    Lore: []
+    Lore: [ ]
     Action: LORE_TEMPLATE
   Rarity Catch Entry:
     X: -1
     Y: -1
     Material: AIR
     Name: "<rarity> <gray>- <gold><amount>"
-    Lore: []
+    Lore: [ ]
     Action: LORE_TEMPLATE
   Previous Page:
     X: 3

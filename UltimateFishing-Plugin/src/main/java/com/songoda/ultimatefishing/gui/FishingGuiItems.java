@@ -1,14 +1,15 @@
 package com.songoda.ultimatefishing.gui;
 
+import com.songoda.core.gui.Gui;
+import com.songoda.core.gui.ItemStackBuilder;
+import com.songoda.core.text.MiniMessagePlaceholder;
 import com.songoda.ultimatefishing.config.gui.GuiItemConfig;
-import com.songoda.core.vortexcore.gui.ItemStackBuilder;
-import com.songoda.core.vortexcore.gui.Gui;
-import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
+
 import java.util.Locale;
 
 final class FishingGuiItems {
@@ -80,6 +81,6 @@ final class FishingGuiItems {
         if (event.getClick() == ClickType.RIGHT) {
             return settings.getRightAction() == null ? settings.getAction() : settings.getRightAction();
         }
-        return null;
+        return settings.getAction();
     }
 }

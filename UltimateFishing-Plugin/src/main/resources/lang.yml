@@ -34,6 +34,7 @@ Commands:
   Sell All Failed: "<red>You have no sellable fish."
 Tournament:
   Manual Name: "Manual Tournament"
+  Disabled: "<red>Tournaments are disabled!"
   Start Message: "<aqua><bold>FISHING TOURNAMENT</bold> <gray>has started!"
   Start Announcement: "<aqua><bold>FISHING TOURNAMENT</bold> <gray><name> has started!"
   Duration Announcement: "<aqua><bold>FISHING TOURNAMENT</bold> <gray>Duration: <aqua><duration> minutes"

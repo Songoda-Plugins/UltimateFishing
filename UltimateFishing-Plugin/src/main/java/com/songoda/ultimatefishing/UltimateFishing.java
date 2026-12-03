@@ -1,33 +1,36 @@
 package com.songoda.ultimatefishing;
 
 import com.songoda.core.SongodaPlugin;
-import com.songoda.ultimatefishing.bait.Bait;
+import com.songoda.core.hooks.plugin.playerpoints.PlayerPointsHook;
+import com.songoda.core.hooks.plugin.reserve.ReserveHook;
+import com.songoda.core.hooks.plugin.vault.EconomyHook;
+import com.songoda.core.text.lang.Lang;
+import com.songoda.ultimatefishing.api.bait.Bait;
 import com.songoda.ultimatefishing.bait.BaitImpl;
-import com.songoda.ultimatefishing.bait.BaitManager;
+import com.songoda.ultimatefishing.api.bait.BaitManager;
+import com.songoda.ultimatefishing.api.lootables.LootablesManager;
+import com.songoda.ultimatefishing.api.player.PlayerManager;
+import com.songoda.ultimatefishing.api.rarity.Rarity;
+import com.songoda.ultimatefishing.api.rarity.RarityManager;
+import com.songoda.ultimatefishing.api.tournament.TournamentManager;
 import com.songoda.ultimatefishing.config.BaitConfig;
+import com.songoda.ultimatefishing.config.LegacyDatabaseConfigMigration;
 import com.songoda.ultimatefishing.config.LegacyGuiLocaleMigration;
 import com.songoda.ultimatefishing.config.LegacyGuiStyleMigration;
 import com.songoda.ultimatefishing.config.LegacyLocaleMigration;
 import com.songoda.ultimatefishing.config.LegacySettingsMigration;
-import com.songoda.ultimatefishing.config.LegacyDatabaseConfigMigration;
 import com.songoda.ultimatefishing.config.RarityConfig;
 import com.songoda.ultimatefishing.config.TournamentConfig;
 import com.songoda.ultimatefishing.config.UltimateFishingConfig;
 import com.songoda.ultimatefishing.config.gui.BaitShopGuiConfig;
 import com.songoda.ultimatefishing.config.gui.LeaderboardGuiConfig;
-import com.songoda.ultimatefishing.config.gui.SettingsGuiConfig;
 import com.songoda.ultimatefishing.config.gui.SellGuiConfig;
+import com.songoda.ultimatefishing.config.gui.SettingsGuiConfig;
 import com.songoda.ultimatefishing.database.LegacyCaughtMigration;
-import com.songoda.ultimatefishing.lootables.LootablesManager;
-import com.songoda.ultimatefishing.player.PlayerManager;
-import com.songoda.ultimatefishing.rarity.Rarity;
-import com.songoda.ultimatefishing.rarity.RarityManager;
 import com.songoda.ultimatefishing.tasks.BaitParticleTask;
-import com.songoda.ultimatefishing.tournament.TournamentManager;
 import net.vortexdevelopment.vinject.annotation.Inject;
 import net.vortexdevelopment.vinject.annotation.component.Root;
 import net.vortexdevelopment.vinject.annotation.template.TemplateDependency;
-import com.songoda.core.vortexcore.text.lang.Lang;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
@@ -42,25 +45,46 @@ import java.util.Map;
         templateDependencies = @TemplateDependency(groupId = "com.songoda", artifactId = "SongodaCore", version = "5.0.0-SNAPSHOT")
 )
 public final class UltimateFishing extends SongodaPlugin {
-    @Inject private UltimateFishingConfig settings;
-    @Inject private RarityConfig rarityConfig;
-    @Inject private BaitConfig baitConfig;
-    @Inject private TournamentConfig tournamentConfig;
-    @Inject private BaitShopGuiConfig baitShopGuiConfig;
-    @Inject private LeaderboardGuiConfig leaderboardGuiConfig;
-    @Inject private SellGuiConfig sellGuiConfig;
-    @Inject private SettingsGuiConfig settingsGuiConfig;
-    @Inject private RarityManager rarityManager;
-    @Inject private BaitManager baitManager;
-    @Inject private PlayerManager playerManager;
-    @Inject private LootablesManager lootablesManager;
-    @Inject private TournamentManager tournamentManager;
-    @Inject private FishingHandler fishingHandler;
-    @Inject private BaitParticleTask baitParticleTask;
+    @Inject
+    private UltimateFishingConfig settings;
+    @Inject
+    private RarityConfig rarityConfig;
+    @Inject
+    private BaitConfig baitConfig;
+    @Inject
+    private TournamentConfig tournamentConfig;
+    @Inject
+    private BaitShopGuiConfig baitShopGuiConfig;
+    @Inject
+    private LeaderboardGuiConfig leaderboardGuiConfig;
+    @Inject
+    private SellGuiConfig sellGuiConfig;
+    @Inject
+    private SettingsGuiConfig settingsGuiConfig;
+    @Inject
+    private RarityManager rarityManager;
+    @Inject
+    private BaitManager baitManager;
+    @Inject
+    private PlayerManager playerManager;
+    @Inject
+    private LootablesManager lootablesManager;
+    @Inject
+    private TournamentManager tournamentManager;
+    @Inject
+    private FishingHandler fishingHandler;
+    @Inject
+    private BaitParticleTask baitParticleTask;
 
 
-    @Override protected void verifyLicense() { }
-    @Override public void onPreComponentLoad() { Lang.initializeEarly(); }
+    @Override
+    protected void verifyLicense() {
+    }
+
+    @Override
+    public void onPreComponentLoad() {
+        Lang.initializeEarly();
+    }
 
     @Override
     public void onPluginLoad() {
@@ -74,6 +98,7 @@ public final class UltimateFishing extends SongodaPlugin {
 
     @Override
     protected void onPluginEnable() {
+        initializeEconomyHooks();
         migrateLegacySettings();
         migrateLegacyGuiStyle();
         migrateLegacyLocale();
@@ -138,17 +163,31 @@ public final class UltimateFishing extends SongodaPlugin {
 
     private boolean isEconomyProviderAvailable(String provider) {
         return switch (provider) {
-            case "Vault" -> hasVaultEconomyProvider();
-            case "Reserve", "PlayerPoints" -> getServer().getPluginManager().isPluginEnabled(provider);
+            case "Vault" -> hasVaultApi() && EconomyHook.getEconomy().isPresent();
+            case "Reserve" -> getServer().getPluginManager().isPluginEnabled(provider)
+                    && ReserveHook.getEconomy().isPresent();
+            case "PlayerPoints" -> getServer().getPluginManager().isPluginEnabled(provider)
+                    && PlayerPointsHook.getEconomy().isPresent();
             default -> false;
         };
     }
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    private boolean hasVaultEconomyProvider() {
+    private void initializeEconomyHooks() {
+        if (hasVaultApi()) {
+            EconomyHook.init();
+        }
+        if (getServer().getPluginManager().isPluginEnabled("Reserve")) {
+            ReserveHook.init();
+        }
+        if (getServer().getPluginManager().isPluginEnabled("PlayerPoints")) {
+            PlayerPointsHook.init();
+        }
+    }
+
+    private boolean hasVaultApi() {
         try {
-            Class<?> economyType = Class.forName("net.milkbowl.vault.economy.Economy");
-            return getServer().getServicesManager().getRegistration((Class) economyType) != null;
+            Class.forName("net.milkbowl.vault.economy.Economy", false, getClass().getClassLoader());
+            return true;
         } catch (ClassNotFoundException exception) {
             return false;
         }
