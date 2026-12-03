@@ -83,6 +83,23 @@ class UltimateFishingCompletionTest {
     }
 
     @Test
+    void resolvesUnquotedNamesBeforeParsingTheOptionalAmount() {
+        BaitResolver resolver = new BaitResolver(baits);
+        assertEquals(new BaitResolver.Selection("Super Worms", bait, "3"), resolver.resolve("Super Worms 3"));
+        assertEquals(new BaitResolver.Selection("Super Worms", bait, "1"), resolver.resolve("Super Worms"));
+        assertEquals(new BaitResolver.Selection("Super_Worms", bait, "invalid"), resolver.resolve("Super_Worms invalid"));
+        assertNull(resolver.resolve("Missing Worms 3").bait());
+    }
+
+    @Test
+    void completesIndividualWordsAndOnlyOffersAmountsAfterKnownBait() {
+        CommandSender admin = sender(CommandSender.class, Set.of("ultimatefishing.give"));
+        assertEquals(List.of("Worms"), complete(admin, "give", "Alice", "Super", "W"));
+        assertEquals(List.of("1", "2", "3"), complete(admin, "give", "Alice", "Super", "Worms", ""));
+        assertEquals(List.of(), complete(admin, "give", "Alice", "Unknown", ""));
+    }
+
+    @Test
     void completesTournamentDurationAfterMultiWordName() throws ReflectiveOperationException {
         CommandSender host = sender(CommandSender.class, Set.of("ultimatefishing.tournament.start"));
         assertEquals(List.of("start"), complete(host, "tournament", ""));

@@ -13,6 +13,8 @@ Fish are assigned a rarity configured in `rarity.yml`. Each rarity can have its 
 
 ## Bait and critical catches
 
+Pick up the bait stack in your inventory, then left- or right-click the rod. Each click consumes one bait and adds its configured charges.
+
 `bait.yml` defines bait uses, target rarities, and bonus or critical chances. The general config controls critical-cast chance, cooldown, expiration, and the extra drop multiplier. Adjust these values together so bait bonuses do not outpace the server's intended progression.
 
 ## Player records and leaderboards

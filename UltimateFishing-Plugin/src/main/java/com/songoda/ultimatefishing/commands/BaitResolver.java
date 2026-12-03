@@ -17,7 +17,28 @@ public final class BaitResolver implements ParameterResolver<BaitResolver.Select
 
     @Override
     public Selection resolve(String input) {
-        return new Selection(input, baits.getBait(input.replace('_', ' ')));
+        Bait whole = find(baits, input);
+        if (whole != null) return new Selection(input, whole, "1");
+        int split = input.lastIndexOf(' ');
+        if (split > 0) {
+            String name = input.substring(0, split);
+            Bait bait = find(baits, name);
+            if (bait != null) return new Selection(name, bait, input.substring(split + 1));
+        }
+        return new Selection(input, null, "1");
+    }
+
+    static Bait find(BaitManager baits, String name) {
+        Bait exact = baits.getBait(name);
+        if (exact != null || !name.contains("_")) return exact;
+        Bait match = null;
+        for (Bait bait : baits.getBaits()) {
+            if (token(bait.getBait()).equalsIgnoreCase(name)) {
+                if (match != null) return null;
+                match = bait;
+            }
+        }
+        return match;
     }
 
     @Override
@@ -34,6 +55,6 @@ public final class BaitResolver implements ParameterResolver<BaitResolver.Select
         return name.replace(' ', '_');
     }
 
-    public record Selection(String input, Bait bait) {
+    public record Selection(String input, Bait bait, String amount) {
     }
 }

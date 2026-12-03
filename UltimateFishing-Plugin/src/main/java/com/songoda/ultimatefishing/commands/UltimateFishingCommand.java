@@ -32,6 +32,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -154,14 +155,15 @@ public final class UltimateFishingCommand {
         leaderboardGui.open(player);
     }
 
-    @SubCommand("give {player} {bait} {amount=1}")
+    @SubCommand("give {player} {**}")
     @Permission("ultimatefishing.give")
-    public void give(@Sender CommandSender sender, @Param("player") String playerName, @Param("bait") BaitResolver.Selection selection, @Param("amount") String amountValue) {
+    public void give(@Sender CommandSender sender, @Param("player") String playerName, @Param("**") BaitResolver.Selection selection) {
         if (selection == null || selection.bait() == null) {
             Lang.send(sender, "Commands.Invalid Bait", new MiniMessagePlaceholder("bait", selection == null ? "" : selection.input()));
             return;
         }
         Bait bait = selection.bait();
+        String amountValue = selection.amount();
         int amount;
         try {
             amount = Integer.parseInt(amountValue);
@@ -242,6 +244,11 @@ public final class UltimateFishingCommand {
             } else {
                 name = arguments.trim();
             }
+        }
+        if (!manager.hasActiveTournament() && manager.getOnlinePlayerNames().size() < tournamentConfig.getMinimumPlayers()) {
+            Lang.send(sender, "Tournament.Not Enough Players",
+                    new MiniMessagePlaceholder("minimum", tournamentConfig.getMinimumPlayers()));
+            return;
         }
         if (!manager.createTournament(name, duration)) {
             Lang.sendPrefixed(sender, "Tournament.Cannot Start");
@@ -338,12 +345,27 @@ public final class UltimateFishingCommand {
     @TabComplete(command = "give {player} {bait} {amount}")
     @Permission("ultimatefishing.give")
     public List<String> completeGive(@TabArgs String[] args, @Current String current) {
-        return switch (args.length) {
-            case 2 -> prefixed(tournamentManager.getOnlinePlayerNames(), current);
-            case 3 -> prefixed(baitManager.getBaits().stream().map(Bait::getBait).map(BaitResolver::token).distinct().toList(), current);
-            case 4 -> prefixed(List.of("1", "2", "3"), current);
-            default -> List.of();
-        };
+        if (args.length == 2) return prefixed(tournamentManager.getOnlinePlayerNames(), current);
+        if (args.length < 3) return List.of();
+        String previous = String.join(" ", Arrays.copyOfRange(args, 2, args.length - 1));
+        List<String> options = new ArrayList<>();
+        String prefix = previous.isEmpty() ? "" : previous + " ";
+        for (Bait bait : baitManager.getBaits()) {
+            String name = bait.getBait();
+            if (previous.isEmpty()) {
+                String alias = BaitResolver.token(name);
+                if (BaitResolver.find(baitManager, alias) == bait) {
+                    options.add(alias);
+                }
+            }
+            if (name.regionMatches(true, 0, prefix, 0, prefix.length())) {
+                options.add(name.substring(prefix.length()).split(" ", 2)[0]);
+            }
+        }
+        if (!previous.isEmpty() && BaitResolver.find(baitManager, previous) != null) {
+            options.addAll(List.of("1", "2", "3"));
+        }
+        return prefixed(options.stream().distinct().toList(), current);
     }
 
     @TabComplete(command = "resetplayer {player}", argIndex = 1)

@@ -25,7 +25,7 @@ Run commands through `/uf` or its alias `/ultimatefishing`. A permission is requ
 
 | Command | What it does | Permission |
 | --- | --- | --- |
-| `/uf give <player> <bait> [amount]` | Gives a configured bait item to an online player. Use the tab-completed bait name, with underscores in place of spaces. The amount defaults to 1. | `ultimatefishing.give` |
+| `/uf give <player> <bait> [amount]` | Gives a configured bait item to an online player. Use the configured name, such as `Super Worms`, or its unambiguous underscore alias. The amount defaults to 1. | `ultimatefishing.give` |
 | `/uf resetplayer <player>` | Resets a player's saved fishing record. | `ultimatefishing.resetplayer` |
 | `/uf settings` | Opens the plugin settings menu. | `ultimatefishing.admin` |
 | `/uf reload` | Reloads plugin configuration. | `ultimatefishing.admin` |

@@ -40,6 +40,6 @@ public final class InventoryListeners implements Listener {
         ItemStack remainingBait = cursor.clone();
         remainingBait.setAmount(cursor.getAmount() - 1);
         event.setCurrentItem(result);
-        event.getView().setCursor(remainingBait.getAmount() > 0 ? remainingBait : null);
+        event.getWhoClicked().setItemOnCursor(remainingBait.getAmount() > 0 ? remainingBait : null);
     }
 }

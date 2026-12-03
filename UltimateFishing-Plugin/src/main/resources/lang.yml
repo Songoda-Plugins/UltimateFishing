@@ -3,7 +3,7 @@ General:
   Economy Format: "$<cost>"
 Items:
   Bait Name: "<bait> <gray>(bait)"
-  Bait Lore: "<gray>Use this on a fishing rod."
+  Bait Lore: "<gray>Pick up the bait and click a fishing rod."
   Baited Rod Lore: "<gray>Baited: <bait> <gray><remaining>/<max>"
   Rarity Lore: "<rarity>"
 GUI:
@@ -63,6 +63,7 @@ Tournament:
   Top Entry: "<position>. <white><username> <gray>- <aqua><points> points <gray>(<catches> catches)"
   Unknown Player: "Unknown"
   Started: "<green>Tournament started."
+  Not Enough Players: "<red>At least <minimum> players must be online to start a tournament."
   Cannot Start: "<red>The tournament could not be started."
   Stopped: "<yellow>Tournament stopped."
   Not Active: "<red>No tournament is active."
