@@ -46,10 +46,21 @@ public final class LegacyCaughtPlayerDataMigration {
 
     public static void savePlayerData(Path playerDataPath, YamlConfiguration data,
                                       Map<UUID, FishingPlayer> players) throws IOException {
+        saveCounters(playerDataPath, data, snapshot(players));
+    }
+
+    public static Map<UUID, Map<String, Integer>> snapshot(Map<UUID, FishingPlayer> players) {
+        Map<UUID, Map<String, Integer>> counters = new HashMap<>();
+        players.forEach((id, player) -> counters.put(id, player.getCaught()));
+        return Map.copyOf(counters);
+    }
+
+    public static void saveCounters(Path playerDataPath, YamlConfiguration data,
+                                    Map<UUID, Map<String, Integer>> counters) throws IOException {
         data.set("Players", null);
-        for (FishingPlayer player : players.values()) {
-            String path = "Players." + player.getUniqueId() + ".Caught";
-            for (Map.Entry<String, Integer> entry : player.getCaught().entrySet()) {
+        for (var player : counters.entrySet()) {
+            String path = "Players." + player.getKey() + ".Caught";
+            for (Map.Entry<String, Integer> entry : player.getValue().entrySet()) {
                 data.set(path + "." + entry.getKey(), entry.getValue());
             }
         }

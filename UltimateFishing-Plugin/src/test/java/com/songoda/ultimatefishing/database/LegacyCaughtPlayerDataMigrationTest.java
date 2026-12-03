@@ -63,6 +63,28 @@ class LegacyCaughtPlayerDataMigrationTest {
     }
 
     @Test
+    void snapshotSurvivesLaterCatchAndResetWithoutLosingUnrelatedYaml() throws IOException {
+        UUID id = UUID.randomUUID();
+        FishingPlayer player = new FishingPlayer(id);
+        player.setCaught("Large", 4);
+        Map<UUID, FishingPlayer> players = new HashMap<>();
+        players.put(id, player);
+        var snapshot = LegacyCaughtPlayerDataMigration.snapshot(players);
+        player.setCaught("Large", 5);
+        players.clear();
+        Path path = tempDir.resolve("players.yml");
+        YamlConfiguration data = new YamlConfiguration();
+        data.set("Custom", "keep");
+        LegacyCaughtPlayerDataMigration.saveCounters(path, data, snapshot);
+        assertEquals(4, YamlConfiguration.loadConfiguration(path.toFile()).getInt("Players." + id + ".Caught.Large"));
+
+        LegacyCaughtPlayerDataMigration.saveCounters(path, data, LegacyCaughtPlayerDataMigration.snapshot(players));
+        YamlConfiguration reset = YamlConfiguration.loadConfiguration(path.toFile());
+        assertNull(reset.get("Players." + id));
+        assertEquals("keep", reset.getString("Custom"));
+    }
+
+    @Test
     void restoresInMemoryRowsAndLeavesMigrationRetryableWhenSavingFails() {
         UUID playerId = UUID.fromString("fac7405e-6f63-46c5-a2f9-aea546f48446");
         UUID importedPlayerId = UUID.fromString("67ebcb16-8e32-4be0-9978-858696de619f");

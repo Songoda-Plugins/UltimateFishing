@@ -1,5 +1,6 @@
 package com.songoda.ultimatefishing.player;
 
+import com.songoda.core.compatibility.folia.SchedulerUtils;
 import com.songoda.ultimatefishing.UltimateFishing;
 import com.songoda.ultimatefishing.api.player.FishingPlayer;
 import com.songoda.ultimatefishing.api.player.PlayerManager;
@@ -35,8 +36,10 @@ public final class PlayerManagerImpl implements PlayerManager {
     private Database database;
     private YamlConfiguration data;
     private File file;
+    private volatile PlayerDataWriter writer;
 
     public synchronized void load() {
+        if (writer != null) return;
         file = new File(plugin.getDataFolder(), "players.yml");
         data = YamlConfiguration.loadConfiguration(file);
         ConfigurationSection players = data.getConfigurationSection("Players");
@@ -57,6 +60,10 @@ public final class PlayerManagerImpl implements PlayerManager {
             }
         }
         importLegacyCaughtData();
+        writer = new PlayerDataWriter(this::snapshot, counters ->
+                LegacyCaughtPlayerDataMigration.saveCounters(file.toPath(), data, counters),
+                message -> plugin.getLogger().warning("Could not save players.yml: " + message));
+        SchedulerUtils.runTaskTimerAsynchronously(plugin, () -> writer.flush(false), 100L, 100L);
     }
 
     private void importLegacyCaughtData() {
@@ -133,28 +140,26 @@ public final class PlayerManagerImpl implements PlayerManager {
 
     public synchronized void recordCatch(@NotNull Player player, @NotNull Rarity rarity) {
         getPlayer(player).addCatch(rarity);
-        save();
+        if (writer != null) {
+            writer.markDirty();
+        }
     }
 
     public synchronized void resetPlayer(@NotNull OfflinePlayer player) {
         registeredPlayers.remove(player.getUniqueId());
-        save();
+        if (writer != null) {
+            writer.markDirty();
+        }
     }
 
-    public synchronized void save() {
-        saveData();
+    public void save() {
+        PlayerDataWriter current = writer;
+        if (current != null) {
+            current.flush(true);
+        }
     }
 
-    private boolean saveData() {
-        if (data == null) {
-            return false;
-        }
-        try {
-            LegacyCaughtPlayerDataMigration.savePlayerData(file.toPath(), data, registeredPlayers);
-            return true;
-        } catch (IOException exception) {
-            plugin.getLogger().warning("Could not save players.yml: " + exception.getMessage());
-            return false;
-        }
+    private synchronized Map<UUID, Map<String, Integer>> snapshot() {
+        return LegacyCaughtPlayerDataMigration.snapshot(registeredPlayers);
     }
 }
