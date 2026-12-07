@@ -14,7 +14,6 @@ import com.songoda.ultimatefishing.api.rarity.Rarity;
 import com.songoda.ultimatefishing.api.rarity.RarityManager;
 import com.songoda.ultimatefishing.api.tournament.TournamentManager;
 import com.songoda.ultimatefishing.config.BaitConfig;
-import com.songoda.ultimatefishing.config.LegacyDatabaseConfigMigration;
 import com.songoda.ultimatefishing.config.LegacyGuiLocaleMigration;
 import com.songoda.ultimatefishing.config.LegacyGuiStyleMigration;
 import com.songoda.ultimatefishing.config.LegacyLocaleMigration;
@@ -27,6 +26,7 @@ import com.songoda.ultimatefishing.config.gui.LeaderboardGuiConfig;
 import com.songoda.ultimatefishing.config.gui.SellGuiConfig;
 import com.songoda.ultimatefishing.config.gui.SettingsGuiConfig;
 import com.songoda.ultimatefishing.database.LegacyCaughtMigration;
+import com.songoda.ultimatefishing.database.LegacyDatabaseGuard;
 import com.songoda.ultimatefishing.tasks.BaitParticleTask;
 import net.vortexdevelopment.vinject.annotation.Inject;
 import net.vortexdevelopment.vinject.annotation.component.Root;
@@ -37,6 +37,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @Root(
@@ -88,10 +89,10 @@ public final class UltimateFishing extends SongodaPlugin {
 
     @Override
     public void onPluginLoad() {
-        try {
-            LegacyDatabaseConfigMigration.migrate(getDataFolder().toPath().resolve("database.yml"));
-        } catch (IOException exception) {
-            getLogger().severe("Could not migrate the legacy SQLite database setting. The original database.yml was left in place: " + exception.getMessage());
+        String databaseProblem = LegacyDatabaseGuard.startupProblem(getDataFolder().toPath(), getName().toLowerCase(Locale.ROOT));
+        if (databaseProblem != null) {
+            stopForVerificationFailure(databaseProblem, null);
+            return;
         }
         initDatabase(new LegacyCaughtMigration());
     }

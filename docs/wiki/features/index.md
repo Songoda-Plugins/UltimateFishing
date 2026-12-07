@@ -1,26 +1,22 @@
 ---
-title: Fishing Features
-description: Balance UltimateFishing rarity catches, bait, selling, player statistics, and tournaments.
+title: "Fishing Features"
+description: "Use bait, sell fish, see your catch records, and enter fishing tournaments."
 order: 3
-categoryOrder: 1
+categoryOrder: 3
 ---
 
-# UltimateFishing features
-
-## Fish rarity and selling
-
-Fish are assigned a rarity configured in `rarity.yml`. Each rarity can have its own sale value, extra health, broadcast setting, and tournament score. The `/uf sell` menu lets a player review fish before selling; `/uf sellall` sells eligible fish in the player's storage inventory.
+# Fishing features
 
 ## Bait and critical catches
 
-Pick up the bait stack in your inventory, then left- or right-click the rod. Each click consumes one bait and adds its configured charges.
+Pick up a bait item with your cursor, then click the rod in your inventory. Each click uses one bait item and adds its configured charges. Bait boosts the odds for its target rarities and can change the chance of a critical cast. A critical catch rolls for extra drops.
 
-`bait.yml` defines bait uses, target rarities, and bonus or critical chances. The general config controls critical-cast chance, cooldown, expiration, and the extra drop multiplier. Adjust these values together so bait bonuses do not outpace the server's intended progression.
+## Sell your fish
 
-## Player records and leaderboards
+Open `/uf sell` to choose which fish to sell, or use `/uf sellall` to sell eligible fish from your inventory. Sales need a working economy provider. Open `/uf baitshop` to buy more bait.
 
-UltimateFishing tracks caught-fish statistics and exposes the leaderboard menu through `/uf leaderboard`. The records are persistent, so players can continue their progression across server restarts.
+## Leaderboard and tournaments
 
-## Fishing tournaments
+Use `/uf leaderboard` to see saved catch records. During an active tournament, qualifying rarity catches enter you automatically and earn points. Use `/uf tournament top` for the current standings.
 
-Tournaments use duration, countdown, minimum players, and reward settings from `tournament.yml`. Players can inspect standings with `/uf tournament top` or `/uf tournament leaderboard`; staff can start or stop an event with the matching tournament subcommands.
+Staff can start or stop an event from the [tournament commands](../getting-started/commands-and-permissions.md). Offline winners must rejoin before a server restart to collect queued item prizes.

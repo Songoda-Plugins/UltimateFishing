@@ -102,7 +102,7 @@ replace live Paper/Folia or economy-provider checks.
   with the procedures above.
 - [ ] Compare every legacy listener/event, scheduled task, GUI screen/action, config/default, soft dependency, API/event
   and persistence/migration path; add a concrete action + expected result for each untested branch.
-- [ ] For migration cases, use a copy of a real legacy `<plugin>.db` or configured database plus current player data.
+- [ ] For migration cases, use a copy of a supported legacy H2, MySQL, or MariaDB database plus current player data. Verify that SQLite-only installs stop without changing the source and direct you to a compatible 3.x build for conversion.
   Verify the pre-import player-data backup, merged counts, one-time marker, unchanged legacy source, retry after a save
   failure, and that a second successful run changes nothing. Also verify invalid UUID rows are logged and retained in
   the source database for recovery.

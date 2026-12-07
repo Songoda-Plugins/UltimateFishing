@@ -1,8 +1,8 @@
 ---
-title: UltimateFishing v4 API migration
-description: Breaking Java API changes for UltimateFishing v4 integrations.
+title: "UltimateFishing v4 API migration"
+description: "Breaking Java API changes for UltimateFishing v4 integrations."
 order: 5
-categoryOrder: 1
+categoryOrder: 5
 ---
 
 # UltimateFishing v4 API migration

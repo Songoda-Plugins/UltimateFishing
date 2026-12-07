@@ -6,7 +6,7 @@
 
     <groupId>com.songoda</groupId>
     <artifactId>UltimateFishing</artifactId>
-    <version>4.0.0-SNAPSHOT</version>
+    <version>4.0.0</version>
     <packaging>pom</packaging>
 
     <name>UltimateFishing</name>
@@ -21,7 +21,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <vortexcore.version>3.0.0</vortexcore.version>
         <vinject.maven.plugin.version>2.0.3-SNAPSHOT</vinject.maven.plugin.version>
-        <maven.yaml.transformer.version>1.0.4</maven.yaml.transformer.version>
+        <maven.yaml.transformer.version>1.0.6</maven.yaml.transformer.version>
         <bukkit.api.version>1.18.2-R0.1-SNAPSHOT</bukkit.api.version>
     </properties>
 
@@ -51,6 +51,12 @@
     </repositories>
 
     <pluginRepositories>
+        <pluginRepository>
+            <id>songoda-maven-plugin-releases</id>
+            <url>https://repo.songoda-reborn.com/repository/maven-public/</url>
+            <releases><enabled>true</enabled></releases>
+            <snapshots><enabled>false</enabled></snapshots>
+        </pluginRepository>
         <pluginRepository>
             <id>vortex-plugin-repo</id>
             <url>https://repo.vortexdevelopment.net/repository/maven-public/</url>

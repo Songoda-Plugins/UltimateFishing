@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.songoda</groupId>
         <artifactId>UltimateFishing</artifactId>
-        <version>4.0.0-SNAPSHOT</version>
+        <version>4.0.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -74,7 +74,7 @@
                 <version>3.6.0</version>
                 <dependencies>
                     <dependency>
-                        <groupId>net.vortexdevelopment</groupId>
+                        <groupId>com.songoda</groupId>
                         <artifactId>MavenYamlTransformer</artifactId>
                         <version>${maven.yaml.transformer.version}</version>
                     </dependency>
@@ -90,7 +90,7 @@
                             <shadedArtifactAttached>false</shadedArtifactAttached>
                             <minimizeJar>false</minimizeJar>
                             <transformers>
-                                <transformer implementation="net.vortexdevelopment.MavenYamlTransformer">
+                                <transformer implementation="com.songoda.maven.MavenYamlTransformer">
                                     <paths>
                                         <path>plugin.yml</path>
                                     </paths>
@@ -154,10 +154,10 @@
         </dependency>
 
         <dependency>
-            <groupId>org.xerial</groupId>
-            <artifactId>sqlite-jdbc</artifactId>
-            <version>3.49.1.0</version>
-            <scope>compile</scope>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <version>2.2.224</version>
+            <scope>test</scope>
         </dependency>
 
         <dependency>

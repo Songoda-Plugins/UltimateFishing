@@ -14,15 +14,13 @@ import java.util.Map;
 import java.util.UUID;
 
 public final class LegacyCaughtPlayerDataMigration {
-    private static final String MIGRATION_MARKER = "Migration.Legacy Caught Imported";
-
     private LegacyCaughtPlayerDataMigration() {
     }
 
     public static boolean importRecords(Path playerDataPath, YamlConfiguration data,
                                         Map<UUID, FishingPlayer> players,
                                         List<LegacyCaughtDataImporter.CaughtRecord> records) throws IOException {
-        if (data.getBoolean(MIGRATION_MARKER, false)) {
+        if (data.getBoolean(LegacyDatabaseGuard.MIGRATION_MARKER, false)) {
             return false;
         }
 
@@ -33,11 +31,11 @@ public final class LegacyCaughtPlayerDataMigration {
                 FishingPlayer player = players.computeIfAbsent(record.playerId(), FishingPlayer::new);
                 player.setCaught(record.rarity(), player.getCaught(record.rarity()) + record.amount());
             }
-            data.set(MIGRATION_MARKER, true);
+            data.set(LegacyDatabaseGuard.MIGRATION_MARKER, true);
             savePlayerData(playerDataPath, data, players);
             return true;
         } catch (IOException | RuntimeException exception) {
-            data.set(MIGRATION_MARKER, null);
+            data.set(LegacyDatabaseGuard.MIGRATION_MARKER, null);
             players.clear();
             players.putAll(previousPlayers);
             throw exception;

@@ -1,24 +1,24 @@
 ---
-title: Troubleshooting
-description: Check UltimateFishing economy hooks, bait targets, rarity rules, and tournament settings.
+title: "Troubleshooting"
+description: "Fix UltimateFishing sales, bait application, missing rarities, and automatic tournaments."
 order: 4
-categoryOrder: 1
+categoryOrder: 4
 ---
 
 # Troubleshoot UltimateFishing
 
-## Selling does not deposit currency
+## Fish sales fail
 
-Confirm that a supported economy provider is installed and enabled. Check the provider selected in `config.yml` and the server startup log for a successful hook. If the deposit fails, the plugin restores the fish items it removed from the inventory.
+Check `Main.Economy` in `config.yml` and make sure that provider is running. Vault also needs an economy plugin. A failed deposit leaves the fish unsold. PlayerPoints uses whole points, so fractional amounts are rounded up.
 
-## A bait does not apply to a fish
+## Bait will not go on a rod
 
-Check the bait's `Target` list in `bait.yml` and confirm the fish rarity is enabled in `rarity.yml`. Also review `Uses`, `Bonus Chance`, and `Critical Chance` for that bait.
+Pick up the bait with your cursor and click the rod. Check `Main.Bait On Rod` if the rod has a custom name, lore, or enchantments. Use the same bait type to top up a rod that still has charges.
 
-## An automatic tournament does not start
+## Catches have no rarity
 
-Confirm tournaments are enabled, the online player count reaches `Minimum Players`, and auto-start is enabled in `tournament.yml`. Check the configured min/max start interval and the server log after `/uf reload`.
+Check `Main.Fish Rarity`, `Main.No Bait No Rarity`, and the player's `ultimatefishing.use` and `ultimatefishing.fish.<rarity>` permissions. The bait's `Target` list affects the bonus, not whether a catch can use up a charge.
 
-## A leaderboard or record looks stale
+## Automatic tournaments are not starting
 
-Use `/uf leaderboard` to open the current board and verify that the player has a recorded catch. Staff can use `/uf resetplayer <player>` to reset a player's stored record; this action is destructive to that record.
+In `tournament.yml`, check `Tournament.Enabled`, `Tournament.Auto Start.Enabled`, and `Minimum Players`. Restart after changing auto-start settings, then wait for the configured interval.

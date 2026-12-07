@@ -3,13 +3,11 @@ package com.songoda.ultimatefishing.database;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.DriverManager;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LegacyCaughtDataImporterTest {
@@ -17,42 +15,38 @@ class LegacyCaughtDataImporterTest {
     Path tempDir;
 
     @Test
-    void readsRowsFromTheLegacySqliteTableWithoutMutatingTheSource() throws Exception {
-        Path databasePath = tempDir.resolve("ultimatefishing.db");
+    void readsLegacyRowsFromConfiguredH2WithoutChangingTheSource() throws Exception {
         UUID playerId = UUID.fromString("ba896677-26c3-48a4-b7e2-7a531fc42d73");
-        try (var connection = DriverManager.getConnection("jdbc:sqlite:" + databasePath);
+        try (var connection = DriverManager.getConnection("jdbc:h2:file:" + tempDir.resolve("ultimatefishing"), "sa", "");
              var statement = connection.createStatement()) {
-            statement.execute("CREATE TABLE ultimatefishing_caught (uuid VARCHAR(36) NOT NULL, rarity TEXT NOT NULL, amount INT NOT NULL)");
-            statement.execute("INSERT INTO ultimatefishing_caught (uuid, rarity, amount) VALUES ('" + playerId + "', 'Huge', 7)");
-            statement.execute("INSERT INTO ultimatefishing_caught (uuid, rarity, amount) VALUES ('" + playerId + "', 'Tiny', 4)");
-            statement.execute("INSERT INTO ultimatefishing_caught (uuid, rarity, amount) VALUES ('invalid-uuid', 'Legacy Custom', 2)");
+            new LegacyCaughtMigration().migrate(connection, "ultimatefishing_");
+            try (var insert = connection.prepareStatement("INSERT INTO ultimatefishing_caught VALUES (?, ?, ?)")) {
+                insert.setString(1, playerId.toString());
+                insert.setString(2, "Huge");
+                insert.setInt(3, 7);
+                insert.executeUpdate();
+                insert.setString(1, "invalid-uuid");
+                insert.executeUpdate();
+            }
+
+            var data = LegacyCaughtDataImporter.read(connection, "ultimatefishing_caught");
+            assertEquals(1, data.records().size());
+            assertEquals(new LegacyCaughtDataImporter.CaughtRecord(playerId, "Huge", 7), data.records().get(0));
+            assertEquals(1, data.invalidRows());
+            try (var rows = statement.executeQuery("SELECT COUNT(*) FROM ultimatefishing_caught")) {
+                assertTrue(rows.next());
+                assertEquals(2, rows.getInt(1));
+            }
         }
-
-        LegacyCaughtDataImporter.LegacyData data = LegacyCaughtDataImporter.read(databasePath, "ultimatefishing_caught");
-
-        assertTrue(data.tablePresent());
-        assertEquals(2, data.records().size());
-        assertEquals(playerId, data.records().get(0).playerId());
-        assertEquals("Huge", data.records().get(0).rarity());
-        assertEquals(7, data.records().get(0).amount());
-        assertEquals("Tiny", data.records().get(1).rarity());
-        assertEquals(4, data.records().get(1).amount());
-        assertEquals(1, data.invalidRows());
-        assertTrue(Files.isRegularFile(databasePath));
     }
 
     @Test
-    void reportsWhenTheLegacyCaughtTableDoesNotExist() throws Exception {
-        Path databasePath = tempDir.resolve("ultimatefishing.db");
-        try (var connection = DriverManager.getConnection("jdbc:sqlite:" + databasePath);
-             var statement = connection.createStatement()) {
-            statement.execute("CREATE TABLE unrelated (value TEXT)");
+    void readsFromAH2ConnectionInMySqlCompatibilityMode() throws Exception {
+        try (var connection = DriverManager.getConnection("jdbc:h2:mem:legacy_mysql;MODE=MySQL", "sa", "")) {
+            new LegacyCaughtMigration().migrate(connection, "ultimatefishing_");
+            var data = LegacyCaughtDataImporter.read(connection, "ultimatefishing_caught");
+            assertTrue(data.records().isEmpty());
+            assertEquals(0, data.invalidRows());
         }
-
-        LegacyCaughtDataImporter.LegacyData data = LegacyCaughtDataImporter.read(databasePath, "ultimatefishing_caught");
-
-        assertFalse(data.tablePresent());
-        assertTrue(data.records().isEmpty());
-        assertEquals(0, data.invalidRows());
     }
 }

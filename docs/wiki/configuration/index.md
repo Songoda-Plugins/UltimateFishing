@@ -1,30 +1,24 @@
 ---
-title: Configuration
-description: Tune UltimateFishing rarity values, bait, economy, AFK challenges, and tournament rewards.
+title: "Configuration"
+description: "Tune fish rarities, bait, economy, loot tables, and tournament rewards."
 order: 2
-categoryOrder: 1
+categoryOrder: 2
 ---
 
-# UltimateFishing configuration
+# Configure UltimateFishing
 
-UltimateFishing separates fishing rules into files in `plugins/UltimateFishing/`.
+Find these files in `plugins/UltimateFishing/`.
 
-## General settings: `config.yml`
+| File | What to change |
+| --- | --- |
+| `config.yml` | `Main.Fish Rarity` turns rarity rolls on or off. With `Main.No Bait No Rarity` on, unbaited catches keep their vanilla loot. Set the currency provider with `Main.Economy`. |
+| `rarity.yml` | Set each rarity's chance, sale price, and tournament points. The default sizes are Tiny, Normal, Large, and Huge. |
+| `bait.yml` | Set uses, price, and chance bonuses. `Target` picks the rarities that get the bonus; other rarities can still turn up. |
+| `lootables/` | Edit `lootables/normal.json` to change what fishing can drop. |
+| `gui/` and `lang.yml` | Customize menu layouts and player-facing messages. |
 
-The `Main` section controls critical-cast chance and cooldown, critical-drop multiplier, bite sound, rarity behavior, bait display on rods, and the economy provider. The `AFK` section controls challenge triggers and the mobs used by those challenges. `Interfaces` controls menu materials, and `System.Language Mode` selects the language file.
+## Tournament settings
 
-## Fish sizes: `rarity.yml`
+In `tournament.yml`, `Default Duration` and `Countdown Duration` are seconds. The `Auto Start` min and max intervals are minutes. Each prize can use `ECONOMY`, `ITEM`, or `BOTH`. Write item rewards as `MATERIAL:amount`, for example `DIAMOND:5`.
 
-Each rarity entry configures its color, chance, weight, extra health, sell price, broadcast behavior, lure-chance adjustment, and tournament value. The shipped entries are Tiny, Normal, Large, and Huge. Tune both sell prices and tournament values to match the rest of your server economy.
-
-## Bait: `bait.yml`
-
-Bait entries define the item material and display settings, uses, valid target rarities, sell price, bonus chance, and critical chance. For example, a bait that only targets Large fish will not be useful for other rarity tiers; check `Target` when players report that a bait is not being consumed as expected.
-
-## Tournaments: `tournament.yml`
-
-The tournament section controls whether events are enabled, the minimum player count, default duration, countdown, automatic start interval, and reward choices for each place. Review reward types and item amounts before enabling automatic tournaments.
-
-## Menus and language
-
-The `gui/` directory contains menu layouts for settings, selling, bait shop, and leaderboards. `lang.yml` controls player-facing text. Keep a copy of customized files before an update, then compare them with the new defaults.
+Use `/uf reload` after editing configuration or loot tables. Restart the server after changing the automatic tournament schedule. Before restarting, let any offline winners collect queued item prizes.

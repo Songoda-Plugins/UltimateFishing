@@ -3,6 +3,8 @@ version: ${project.version}
 main: com.songoda.ultimatefishing.UltimateFishing
 api-version: '1.18'
 folia-supported: true
+supported-platforms: [PAPER, PURPUR, FOLIA]
+minecraft-versions: '1.18.2,1.21.11,26.1.2,26.3'
 softdepend:
   - Vault
   - PlayerPoints

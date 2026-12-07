@@ -7,6 +7,7 @@ import com.songoda.ultimatefishing.api.player.PlayerManager;
 import com.songoda.ultimatefishing.api.rarity.Rarity;
 import com.songoda.ultimatefishing.database.LegacyCaughtDataImporter;
 import com.songoda.ultimatefishing.database.LegacyCaughtPlayerDataMigration;
+import com.songoda.ultimatefishing.database.LegacyDatabaseGuard;
 import net.vortexdevelopment.vinject.annotation.Inject;
 import net.vortexdevelopment.vinject.annotation.component.Component;
 import net.vortexdevelopment.vinject.database.Database;
@@ -18,8 +19,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Path;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -67,54 +66,40 @@ public final class PlayerManagerImpl implements PlayerManager {
     }
 
     private void importLegacyCaughtData() {
-        if (data.getBoolean("Migration.Legacy Caught Imported", false) || database == null || !database.isConnected()) {
+        if (data.getBoolean(LegacyDatabaseGuard.MIGRATION_MARKER, false)) {
             return;
         }
-        Path legacyDatabasePath = plugin.getDataFolder().toPath()
-                .resolve(plugin.getName().toLowerCase(Locale.ROOT) + ".db");
-        try {
-            LegacyCaughtDataImporter.LegacyData legacyData = LegacyCaughtDataImporter.read(
-                    legacyDatabasePath, plugin.getName().toLowerCase(Locale.ROOT) + "_caught");
-            warnAboutInvalidLegacyRows(legacyData.invalidRows(), "SQLite");
-            if (legacyData.tablePresent()) {
-                importCaughtRecords(legacyData.records());
-                return;
+
+        String databaseName = plugin.getName().toLowerCase(Locale.ROOT);
+        boolean hasOldDatabase = LegacyDatabaseGuard.hasOldDatabase(file.toPath().getParent(), databaseName);
+        if (database == null || !database.isConnected()) {
+            if (hasOldDatabase) {
+                throw new IllegalStateException(LegacyDatabaseGuard.oldDatabaseProblem(databaseName));
             }
-        } catch (SQLException exception) {
-            plugin.getLogger().warning("Legacy SQLite caught data was not imported: " + exception.getMessage());
+            return;
         }
 
-        String table = Database.getTablePrefix() + "caught";
-        List<LegacyCaughtDataImporter.CaughtRecord> importedRecords = new ArrayList<>();
-        int invalidRows = 0;
-        try (var connection = database.getConnection(); var statement = connection.createStatement();
-             var result = statement.executeQuery("SELECT uuid, rarity, amount FROM " + table)) {
-            while (result.next()) {
-                String playerIdValue = result.getString("uuid");
-                String rarity = result.getString("rarity");
-                if (playerIdValue == null || rarity == null) {
-                    invalidRows++;
-                    continue;
-                }
-                try {
-                    UUID playerId = UUID.fromString(playerIdValue);
-                    int amount = result.getInt("amount");
-                    importedRecords.add(new LegacyCaughtDataImporter.CaughtRecord(playerId, rarity, amount));
-                } catch (IllegalArgumentException ignored) {
-                    invalidRows++;
-                }
-            }
-            warnAboutInvalidLegacyRows(invalidRows, "configured database");
-            importCaughtRecords(importedRecords);
+        LegacyCaughtDataImporter.LegacyData legacyData;
+        try (var connection = database.getConnection()) {
+            legacyData = LegacyCaughtDataImporter.read(connection, Database.getTablePrefix() + "caught");
         } catch (Exception exception) {
+            if (hasOldDatabase) {
+                throw new IllegalStateException(LegacyDatabaseGuard.oldDatabaseProblem(databaseName), exception);
+            }
             plugin.getLogger().warning("Legacy caught data was not imported: " + exception.getMessage());
+            return;
         }
-    }
 
-    private void importCaughtRecords(List<LegacyCaughtDataImporter.CaughtRecord> records) {
+        warnAboutInvalidLegacyRows(legacyData.invalidRows(), "configured database");
+        if (hasOldDatabase && legacyData.records().isEmpty()) {
+            throw new IllegalStateException(LegacyDatabaseGuard.oldDatabaseProblem(databaseName));
+        }
         try {
-            LegacyCaughtPlayerDataMigration.importRecords(file.toPath(), data, registeredPlayers, records);
+            LegacyCaughtPlayerDataMigration.importRecords(file.toPath(), data, registeredPlayers, legacyData.records());
         } catch (IOException | RuntimeException exception) {
+            if (hasOldDatabase) {
+                throw new IllegalStateException("Could not save migrated catch data. Fix the players.yml write error before restarting UltimateFishing.", exception);
+            }
             plugin.getLogger().warning("Could not safely import legacy caught data: " + exception.getMessage());
         }
     }

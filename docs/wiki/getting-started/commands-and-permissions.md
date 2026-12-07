@@ -8,7 +8,7 @@ hidden: false
 
 # UltimateFishing commands and permissions
 
-Run commands through `/uf` or its alias `/ultimatefishing`. A permission is required for each subcommand listed below. The base command shows the help message and has no command-specific permission annotation.
+Run commands through `/uf` or its alias `/ultimatefishing`. Run it without a subcommand to see help.
 
 ## Player commands
 
@@ -38,4 +38,4 @@ Tournament durations accept a bare number of seconds or a number with an `s`, `m
 
 In the plugin descriptor, command permissions default to operator access except `ultimatefishing.tournament`, which defaults to `true`. The `ultimatefishing.admin` node includes `ultimatefishing.resetplayer`. The `ultimatefishing.*` node inherits the listed plugin permissions and defaults to operators. Grant only the nodes your players need, and check the `plugin.yml` for the version you install.
 
-The descriptor also declares `ultimatefishing.use` and `ultimatefishing.fish.*` for fishing behavior. See the [configuration guide](../configuration/index.md) for rarity, bait, and tournament settings.
+Grant `ultimatefishing.use` for custom fishing and the individual rarity nodes you want players to roll, such as `ultimatefishing.fish.normal`. See [Configuration](../configuration/index.md) to set their values.

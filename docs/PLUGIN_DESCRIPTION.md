@@ -1,7 +1,5 @@
-## Fishing rarities, bait, and tournaments
+## Give fishing a little more variety
 
-UltimateFishing adds configurable rarities to Minecraft fishing. Players can use bait, sell catches through the fishing menu, and compare fishing statistics on leaderboards.
+UltimateFishing adds fish rarities, bait, and critical catches to Minecraft fishing. Players can sell rarer catches, stock up on bait, and compare their catch records on the leaderboard.
 
-## Design your fishing competition
-
-Set the chance, value, and tournament score for each rarity. Configure bait and tournament timing to suit your server, then use the tournament commands to run an event. Player catch counts persist between sessions.
+Run timed fishing tournaments for your server. Pick the countdown, minimum player count, and prizes, then set how many points each rarity is worth. For paid bait and fish sales, connect Vault with an economy plugin, PlayerPoints, or Reserve.
